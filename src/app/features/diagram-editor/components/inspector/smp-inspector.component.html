@@ -1,0 +1,135 @@
+<div class="insp-head">
+  <h2 class="panel-title">{{ title() }}</h2>
+  <button type="button" class="btn ghost" aria-label="Close inspector" title="Close (Esc)" (click)="store.closeInspector()">✕</button>
+</div>
+
+@if (instance(); as inst) {
+  @let def = instanceDef();
+  <section class="stack">
+    @if (def) {
+      <div class="type-row" [style.--c]="instanceColor()">
+        <svg viewBox="0 0 24 24" width="28" height="28"><g smpIcon [icon]="def.icon" [color]="instanceColor()" /></svg>
+        <div>
+          <strong>{{ def.label }}</strong>
+          <div class="dim">{{ typeLabel() }}</div>
+        </div>
+        <button type="button" class="btn" (click)="store.changeSelectedType()">Change…</button>
+      </div>
+    }
+
+    <label class="lbl">Label
+      <input class="field" type="text" [value]="inst.block.label" (input)="setField('label', $event)" placeholder="e.g. TS9, Big Sky, AC30" />
+    </label>
+    <label class="lbl">Model
+      <input class="field" type="text" [value]="inst.block.model ?? ''" (input)="setField('model', $event)" />
+    </label>
+    <label class="lbl">Notes
+      <textarea class="field" rows="3" [value]="inst.block.notes ?? ''" (input)="setField('notes', $event)"></textarea>
+    </label>
+
+    @if (!isOutput()) {
+      <div class="lbl">Signal
+        <div class="seg">
+          @for (m of signalModes; track m) {
+            <button type="button" [class.on]="inst.block.signal === m" (click)="setSignal(m)">{{ signalLabel(m) }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (isBlock()) {
+      <label class="check"><input type="checkbox" [checked]="inst.block.bypassed" (change)="setBypassed($event)" /> Bypassed</label>
+      <div class="lbl">Move
+        <div class="row">
+          <button type="button" class="btn" title="Left" (click)="store.nudgeSelected(-1, 0)">←</button>
+          <button type="button" class="btn" title="Right" (click)="store.nudgeSelected(1, 0)">→</button>
+          <button type="button" class="btn" title="Up (previous lane)" (click)="store.nudgeSelected(0, -1)">↑</button>
+          <button type="button" class="btn" title="Down (next lane)" (click)="store.nudgeSelected(0, 1)">↓</button>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" (click)="store.duplicateSelected()">Duplicate</button>
+        <button type="button" class="btn danger" (click)="store.removeSelected()">Remove</button>
+      </div>
+    }
+  </section>
+} @else if (split(); as sp) {
+  <section class="stack">
+    <strong>Split</strong>
+    <label class="lbl">Type
+      <select class="field" [value]="sp.kind" (change)="setSplitKind(sp.pathId, $event)">
+        @for (k of splitKinds; track k) {
+          <option [value]="k" [selected]="k === sp.kind">{{ k.toUpperCase() }}</option>
+        }
+      </select>
+    </label>
+    <div class="lbl">Before column
+      <div class="row">
+        <button type="button" class="btn" (click)="moveSplit(sp.pathId, -1, sp.column)">‹</button>
+        <span class="num">{{ sp.column + 1 }}</span>
+        <button type="button" class="btn" (click)="moveSplit(sp.pathId, 1, sp.column)">›</button>
+      </div>
+    </div>
+    <button type="button" class="btn danger" (click)="removeSplit(sp.pathId)">Remove split (and lane B)</button>
+  </section>
+} @else if (merge(); as mg) {
+  <section class="stack">
+    <strong>Merge</strong>
+    <div class="lbl">Before column
+      <div class="row">
+        <button type="button" class="btn" (click)="moveMerge(mg.pathId, -1, mg.column)">‹</button>
+        <span class="num">{{ mg.column + 1 }}</span>
+        <button type="button" class="btn" (click)="moveMerge(mg.pathId, 1, mg.column)">›</button>
+      </div>
+    </div>
+    <p class="dim">Without a merge, lane B ends on its own output.</p>
+    <button type="button" class="btn danger" (click)="removeMerge(mg.pathId)">Remove merge</button>
+  </section>
+} @else if (path(); as p) {
+  <section class="stack">
+    <label class="lbl">Path name
+      <input class="field" type="text" [value]="p.name" (input)="renamePath(p.id, $event)" />
+    </label>
+    <div class="lbl">Parallel lane (B)
+      <div class="row">
+        @if (pathHasSplit()) {
+          <span class="dim">Split on</span>
+        } @else {
+          <button type="button" class="btn" (click)="addSplit(p.id)">Add split</button>
+        }
+        @if (pathHasSplit() && !pathHasMerge()) {
+          <button type="button" class="btn" (click)="addMerge(p.id)">Add merge</button>
+        }
+      </div>
+      <p class="dim">Select the Y / MIX node on the canvas to edit it.</p>
+    </div>
+    @if (store.diagram().paths.length > 1) {
+      <button type="button" class="btn danger" (click)="removePath(p.id)">Remove path</button>
+    }
+  </section>
+} @else {
+  @let d = store.diagram();
+  <section class="stack">
+    <label class="lbl">Name
+      <input class="field" type="text" [value]="d.name" (input)="setName($event)" />
+    </label>
+    <label class="lbl">Description
+      <textarea class="field" rows="3" [value]="d.description" (input)="setDescription($event)"></textarea>
+    </label>
+    <label class="lbl">Tags (comma separated)
+      <input class="field" type="text" [value]="d.tags.join(', ')" (change)="setTags($event)" />
+    </label>
+    <label class="lbl">Columns per path
+      <input class="field" type="number" [min]="minColumns" [max]="maxColumns" [value]="d.columns" (change)="setColumns($event)" />
+    </label>
+    <div class="dim">{{ d.paths.length }} / {{ maxPaths }} paths · schema v{{ d.schemaVersion }}</div>
+    @if (store.issues().length) {
+      <div class="issues">
+        @for (i of store.issues(); track $index) {
+          <div>⚠ {{ i }}</div>
+        }
+      </div>
+    }
+    <p class="dim">Select a block, I/O node, split/merge node or path label to edit it.</p>
+  </section>
+}

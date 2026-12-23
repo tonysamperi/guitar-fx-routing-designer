@@ -1,0 +1,200 @@
+<div
+  #scroll
+  class="canvas-scroll"
+  (wheel)="onWheel($event)"
+  (contextmenu)="menuBackground($event)"
+  (pointerdown)="onScrollerDown($event)"
+>
+  <svg
+    #svg
+    [attr.width]="layout().width"
+    [attr.height]="layout().height"
+    [attr.viewBox]="viewBox()"
+    [style.width.px]="layout().width * scale()"
+    font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    (pointermove)="onMove($event)"
+    (pointerup)="onUp()"
+    (pointercancel)="cancel()"
+  >
+    <rect
+      data-bg
+      x="0"
+      y="0"
+      [attr.width]="layout().width"
+      [attr.height]="layout().height"
+      fill="#0e1014"
+      (pointerdown)="store.clearSelection()"
+      (contextmenu)="menuBackground($event)"
+    />
+
+    <!-- path labels and lane tags -->
+    @for (p of layout().paths; track p.pathId) {
+      <text
+        class="click"
+        text-anchor="middle"
+        font-size="11"
+        font-weight="700"
+        letter-spacing="1.5"
+        [attr.fill]="isSelected(p.pathId) ? '#f8fafc' : '#64748b'"
+        [attr.transform]="'translate(' + (geometry.padX + 8) + ' ' + (p.laneY.A + p.laneY.B) / 2 + ') rotate(-90)'"
+        (click)="selectPath(p.pathId)"
+        (contextmenu)="menuPath($event, p.pathId)"
+      >{{ p.name.toUpperCase() }}</text>
+      <text [attr.x]="geometry.padX + 38" [attr.y]="p.laneY.A + 4" font-size="11" font-weight="700" fill="#475569">A</text>
+      @if (p.hasSplit) {
+        <text [attr.x]="geometry.padX + 38" [attr.y]="p.laneY.B + 4" font-size="11" font-weight="700" fill="#475569">B</text>
+      }
+    }
+
+    <!-- empty slots -->
+    @for (s of emptySlots(); track s.key) {
+      <g data-ui class="slot-group">
+        <rect
+          class="slot"
+          [attr.x]="s.x - geometry.cardW / 2"
+          [attr.y]="s.y - geometry.cardH / 2"
+          [attr.width]="geometry.cardW"
+          [attr.height]="geometry.cardH"
+          rx="10"
+          fill="rgba(255,255,255,0.015)"
+          stroke="#2b313a"
+          stroke-dasharray="4 4"
+          (click)="openSlot(s.slot)"
+          (contextmenu)="menuSlot($event, s.slot)"
+        />
+        <text [attr.x]="s.x" [attr.y]="s.y + 7" text-anchor="middle" font-size="20" fill="#3a424d" pointer-events="none">+</text>
+      </g>
+    }
+
+    <!-- wires: mono = single line, stereo = twin line -->
+    @for (w of wires(); track w.key) {
+      @if (w.stereo) {
+        <path [attr.d]="w.d" fill="none" [attr.stroke]="stereoColor" stroke-width="2" transform="translate(0 -2.5)" pointer-events="none" />
+        <path [attr.d]="w.d" fill="none" [attr.stroke]="stereoColor" stroke-width="2" transform="translate(0 2.5)" pointer-events="none" />
+      } @else {
+        <path [attr.d]="w.d" fill="none" [attr.stroke]="monoColor" stroke-width="2.5" pointer-events="none" />
+      }
+    }
+
+    <!-- insert-between markers -->
+    @for (m of inserts(); track m.key) {
+      <g data-ui class="ins" (click)="insertAt(m)" (contextmenu)="insertMenu($event, m)">
+        <title>Click: add block · Right-click: add / split</title>
+        <circle [attr.cx]="m.x" [attr.cy]="m.y" r="11" fill="transparent" />
+        <circle [attr.cx]="m.x" [attr.cy]="m.y" r="7" fill="#0e1014" stroke="#38bdf8" stroke-width="1.5" />
+        <path [attr.d]="'M' + (m.x - 3) + ' ' + m.y + 'h6M' + m.x + ' ' + (m.y - 3) + 'v6'" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+      </g>
+    }
+
+    <!-- split / merge junctions -->
+    @for (j of junctions(); track j.id) {
+      <g class="node" (pointerdown)="onJunctionDown($event, j)" (contextmenu)="menuJunction($event, j.kind, j.id, j.pathId)">
+        <circle
+          [attr.cx]="j.x"
+          [attr.cy]="j.y"
+          [attr.r]="geometry.junctionR"
+          fill="#14171c"
+          [attr.stroke]="isSelected(j.id) ? '#f8fafc' : '#cbd5e1'"
+          stroke-width="2"
+        />
+        <text
+          [attr.x]="j.x"
+          [attr.y]="j.y + 3"
+          text-anchor="middle"
+          font-size="8.5"
+          font-weight="700"
+          fill="#e2e8f0"
+          pointer-events="none"
+        >{{ j.glyph }}</text>
+      </g>
+    }
+
+    <!-- I/O nodes -->
+    @for (n of ios(); track n.block.id) {
+      <g
+        smpBlockCard
+        class="click"
+        [block]="n.block"
+        [x]="n.x"
+        [y]="n.y"
+        [selected]="isSelected(n.block.id)"
+        (click)="selectIo(n)"
+        (dblclick)="onIoDoubleClick(n)"
+        (contextmenu)="menuIo($event, n)"
+      />
+    }
+
+    <!-- blocks -->
+    @for (n of blocks(); track n.block.id) {
+      <g
+        smpBlockCard
+        class="node"
+        [block]="n.block"
+        [x]="n.x"
+        [y]="n.y"
+        [selected]="isSelected(n.block.id)"
+        [style.opacity]="drag()?.block?.id === n.block.id ? 0.3 : null"
+        (pointerdown)="onBlockDown($event, n)"
+        (contextmenu)="menuBlock($event, n)"
+      />
+    }
+
+    <!-- drag feedback -->
+    @if (drag(); as dr) {
+      @if (dr.target; as t) {
+        <rect
+          data-ui
+          [attr.x]="layout().slotPos(t).x - geometry.cardW / 2 - 4"
+          [attr.y]="layout().slotPos(t).y - geometry.cardH / 2 - 4"
+          [attr.width]="geometry.cardW + 8"
+          [attr.height]="geometry.cardH + 8"
+          rx="12"
+          fill="rgba(56,189,248,0.1)"
+          stroke="#38bdf8"
+          stroke-width="2"
+          pointer-events="none"
+        />
+      }
+      <g data-ui smpBlockCard [block]="dr.block" [x]="dr.x" [y]="dr.y" [ghost]="true" />
+    }
+  </svg>
+</div>
+<div class="legend">
+  <span><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" [attr.stroke]="monoColor" stroke-width="2.5" /></svg> Mono</span>
+  <span>
+    <svg width="28" height="10">
+      <line x1="0" y1="2" x2="28" y2="2" [attr.stroke]="stereoColor" stroke-width="2" />
+      <line x1="0" y1="8" x2="28" y2="8" [attr.stroke]="stereoColor" stroke-width="2" />
+    </svg>
+    Stereo
+  </span>
+  <span class="dim">Ctrl/Cmd + wheel to zoom · Click a slot to add · drag to move · double-click to change type · arrows move · Del removes</span>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" class="zb" title="Zoom out" aria-label="Zoom out" (click)="zoomBy(1 / 1.2)">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M8 11h6" />
+      </svg>
+    </button>
+    <input
+      class="zb-input"
+      type="number"
+      min="25"
+      max="300"
+      step="5"
+      aria-label="Zoom percent"
+      title="Zoom %"
+      [value]="percent()"
+      (change)="setPercent($event)"
+    />
+    <button type="button" class="zb" title="Zoom in" aria-label="Zoom in" (click)="zoomBy(1.2)">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
+      </svg>
+    </button>
+    <button type="button" class="zb" [class.on]="zoom() === null" title="Fit to width" aria-label="Fit to width" (click)="fit()">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /><rect x="9" y="9" width="6" height="6" rx="1" />
+      </svg>
+    </button>
+  </div>
+</div>

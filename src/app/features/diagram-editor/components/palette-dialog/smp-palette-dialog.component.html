@@ -1,0 +1,51 @@
+<div class="overlay" (pointerdown)="store.closePalette()">
+  <div class="palette" role="dialog" aria-label="Block palette" (pointerdown)="$event.stopPropagation()">
+    <header>
+      <input
+        #search
+        type="search"
+        class="field"
+        [placeholder]="searchHint()"
+        [value]="query()"
+        (input)="setQuery($event)"
+      />
+      <button type="button" class="btn ghost" (click)="store.closePalette()" aria-label="Close">✕</button>
+    </header>
+
+    @if (categories().length > 1) {
+      <div class="chips">
+        <button type="button" class="chip" [class.on]="category() === null" (click)="setCategory(null)">All</button>
+        @for (c of categories(); track c) {
+          <button
+            type="button"
+            class="chip"
+            [class.on]="category() === c"
+            [style.--c]="meta[c].color"
+            (click)="setCategory(c)"
+          >{{ meta[c].label }}</button>
+        }
+      </div>
+    }
+
+    <div class="grid">
+      @for (d of results(); track d.id; let i = $index) {
+        <button
+          type="button"
+          class="tile"
+          [class.active]="i === active()"
+          [disabled]="store.isDefDisabled(d.id)"
+          [style.--c]="meta[d.category].color"
+          (click)="pick(d.id)"
+          (mouseenter)="active.set(i)"
+        >
+          <svg viewBox="0 0 24 24" width="26" height="26"><g smpIcon [icon]="d.icon" [color]="meta[d.category].color" /></svg>
+          <span class="name">{{ d.label }}</span>
+          <span class="cat">{{ meta[d.category].label }}</span>
+        </button>
+      } @empty {
+        <p class="dim empty">No block matches “{{ query() }}”.</p>
+      }
+    </div>
+    <footer class="dim">↑↓ navigate · Enter insert · Esc close</footer>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+@if (isIo()) {
+  <svg:circle
+    [attr.r]="geometry.ioR"
+    fill="#14171c"
+    [attr.stroke]="color()"
+    stroke-width="2.5"
+    [attr.stroke-dasharray]="isNone() ? '5 4' : null"
+  />
+  <svg:g smpIcon [icon]="def().icon" [size]="24" [x]="-12" [y]="-12" [color]="color()" />
+  <svg:text
+    y="46"
+    text-anchor="middle"
+    font-size="11"
+    font-weight="600"
+    fill="#e2e8f0"
+    [attr.font-family]="font"
+  >{{ title() }}</svg:text>
+  @if (selected()) {
+    <svg:circle data-ui [attr.r]="geometry.ioR + 5" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3 3" />
+  }
+} @else {
+  <svg:rect
+    [attr.x]="-geometry.cardW / 2"
+    [attr.y]="-geometry.cardH / 2"
+    [attr.width]="geometry.cardW"
+    [attr.height]="geometry.cardH"
+    rx="10"
+    fill="#14171c"
+    [attr.stroke]="color()"
+    stroke-width="2"
+  />
+  <svg:rect
+    [attr.x]="-geometry.cardW / 2 + 1"
+    [attr.y]="-geometry.cardH / 2 + 1"
+    [attr.width]="geometry.cardW - 2"
+    height="5"
+    rx="2"
+    [attr.fill]="color()"
+    opacity="0.85"
+  />
+  <svg:g smpIcon [icon]="def().icon" [size]="24" [x]="-12" [y]="-24" [color]="color()" />
+  <svg:text
+    y="16"
+    text-anchor="middle"
+    font-size="12"
+    font-weight="700"
+    fill="#f1f5f9"
+    [attr.font-family]="font"
+  >{{ title() }}</svg:text>
+  @if (subLabel()) {
+    <svg:text
+      y="29"
+      text-anchor="middle"
+      font-size="9.5"
+      fill="#8b95a5"
+      [attr.font-family]="font"
+    >{{ short(subLabel(), 16) }}</svg:text>
+  }
+  <!-- signal badge: one ring = mono, two rings = stereo -->
+  @if (isStereo()) {
+    <svg:circle cx="26" cy="-27" r="3.5" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+    <svg:circle cx="31" cy="-27" r="3.5" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+  } @else {
+    <svg:circle cx="30" cy="-27" r="3.5" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+  }
+  @if (block().bypassed) {
+    <svg:line
+      [attr.x1]="-geometry.cardW / 2 + 6"
+      [attr.y1]="geometry.cardH / 2 - 6"
+      [attr.x2]="geometry.cardW / 2 - 6"
+      [attr.y2]="-geometry.cardH / 2 + 6"
+      stroke="#f8fafc"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+  }
+  @if (selected()) {
+    <svg:rect
+      data-ui
+      [attr.x]="-geometry.cardW / 2 - 5"
+      [attr.y]="-geometry.cardH / 2 - 5"
+      [attr.width]="geometry.cardW + 10"
+      [attr.height]="geometry.cardH + 10"
+      rx="14"
+      fill="none"
+      stroke="#f8fafc"
+      stroke-width="1.5"
+      stroke-dasharray="3 3"
+    />
+  }
+}

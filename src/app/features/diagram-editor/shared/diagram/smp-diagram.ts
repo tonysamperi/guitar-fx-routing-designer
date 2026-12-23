@@ -1,0 +1,559 @@
+import { SmpBlockInstance, SmpDiagram, SmpIoRoles, SmpLanes, SmpLaneSlots, SmpLocatedInstance, SmpMergeModel, SmpPathModel, SMP_SCHEMA_VERSION, SmpSelectionKinds, SmpSlotRef, SmpSplitKinds, SmpSplitModel } from './smp-types';
+import { SmpSlotRow } from './smp-slot-row.model';
+import { SmpInsertAt } from './smp-insert-at.model';
+export * from './smp-slot-row.model';
+export * from './smp-insert-at.model';
+
+export const SMP_DEFAULT_COLUMNS = 8;
+
+export const SMP_MAX_COLUMNS = 16;
+
+export const SMP_MIN_COLUMNS = 4;
+
+export const SMP_MAX_PATHS = 4;
+
+const lanes: readonly SmpLanes[] = [SmpLanes.A, SmpLanes.B];
+
+export class SmpDiagramOperations {
+  // ───────────────────────────────
+  // PUBLIC STATIC METHODS
+  // ───────────────────────────────
+
+  static addMerge(d: SmpDiagram, pathId: string, column?: number): SmpDiagram {
+    const split = SmpDiagramOperations.findSplit(d, pathId);
+    if (!split || SmpDiagramOperations.findMerge(d, pathId)) {
+      return d;
+    }
+    const lastB = (SmpDiagramOperations.findPath(d, pathId)?.lanes[SmpLanes.B] ?? []).reduce((last, block, index) => (block ? index : last), -1);
+    const target = SmpDiagramOperations.clamp(column ?? split.column + 2, Math.max(split.column + 1, lastB + 1), d.columns);
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.merges.push({ column: target, id: SmpDiagramOperations.newId('mg'), pathId });
+    });
+  }
+
+  static addPath(d: SmpDiagram, path: SmpPathModel): SmpDiagram {
+    if (d.paths.length >= SMP_MAX_PATHS) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.paths.push(path);
+    });
+  }
+
+  static addSplit(d: SmpDiagram, pathId: string, column: number, kind: SmpSplitKinds = SmpSplitKinds.Y): SmpDiagram {
+    if (!SmpDiagramOperations.findPath(d, pathId) || SmpDiagramOperations.findSplit(d, pathId) || column < 0 || column >= d.columns) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.splits.push({ column, id: SmpDiagramOperations.newId('sp'), kind, pathId });
+    });
+  }
+
+  static clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  /** Clears a slot and closes the gap if the whole column became empty. */
+  static clearSlot(d: SmpDiagram, ref: SmpSlotRef): SmpDiagram {
+    return SmpDiagramOperations.removeColumn(SmpDiagramOperations.setSlot(d, ref, null), ref.pathId, ref.column);
+  }
+
+  /** Deep copy of a path (blocks, I/O, split, merge) inserted right below the original. */
+  static clonePath(d: SmpDiagram, pathId: string): { diagram: SmpDiagram; id: string } | null {
+    const index = d.paths.findIndex((p) => p.id === pathId);
+    if (index < 0 || d.paths.length >= SMP_MAX_PATHS) {
+      return null;
+    }
+    const copy = structuredClone(d.paths[index]);
+    copy.id = SmpDiagramOperations.newId('path');
+    copy.name = `${copy.name} (copy)`;
+    const fresh = (b: SmpBlockInstance): SmpBlockInstance => ({ ...b, id: SmpDiagramOperations.newId('b') });
+    copy.input = fresh(copy.input);
+    copy.outputA = fresh(copy.outputA);
+    copy.outputB = fresh(copy.outputB);
+    for (const lane of lanes) {
+      copy.lanes[lane] = copy.lanes[lane].map((b) => (b ? fresh(b) : null));
+    }
+    const diagram = SmpDiagramOperations._mutate(d, (x) => {
+      x.paths.splice(index + 1, 0, copy);
+      const split = SmpDiagramOperations.findSplit(d, pathId);
+      const merge = SmpDiagramOperations.findMerge(d, pathId);
+      if (split) {
+        x.splits.push({ ...split, id: SmpDiagramOperations.newId('sp'), pathId: copy.id });
+      }
+      if (merge) {
+        x.merges.push({ ...merge, id: SmpDiagramOperations.newId('mg'), pathId: copy.id });
+      }
+    });
+    return { diagram, id: copy.id };
+  }
+
+  static createDiagram(name: string, paths: SmpPathModel[], columns: number = SMP_DEFAULT_COLUMNS): SmpDiagram {
+    return {
+      columns,
+      description: '',
+      id: SmpDiagramOperations.newId('dg'),
+      merges: [],
+      name,
+      paths,
+      schemaVersion: SMP_SCHEMA_VERSION,
+      splits: [],
+      tags: [],
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  static createPath(
+    name: string,
+    input: SmpBlockInstance,
+    outputA: SmpBlockInstance,
+    outputB: SmpBlockInstance,
+    columns: number = SMP_DEFAULT_COLUMNS,
+  ): SmpPathModel {
+    return {
+      id: SmpDiagramOperations.newId('path'),
+      input,
+      lanes: { [SmpLanes.A]: SmpDiagramOperations.emptyLane(columns), [SmpLanes.B]: SmpDiagramOperations.emptyLane(columns) },
+      name,
+      outputA,
+      outputB,
+    };
+  }
+
+  /** Clones the block into the first free active slot (same lane to the right first). */
+  static duplicateBlock(d: SmpDiagram, id: string): { diagram: SmpDiagram; id: string } | null {
+    const loc = SmpDiagramOperations.locate(d, id);
+    if (loc?.kind !== SmpSelectionKinds.Block) {
+      return null;
+    }
+    const rows = SmpDiagramOperations.slotRows(d);
+    const rowIndex = rows.findIndex((r) => r.pathId === loc.slot.pathId && r.lane === loc.slot.lane);
+    const candidates: SmpSlotRef[] = [];
+    const range = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from) }, (_unused_, i) => from + i);
+    for (const c of range(loc.slot.column + 1, d.columns)) {
+      candidates.push({ ...loc.slot, column: c });
+    }
+    rows.forEach((r, i) => {
+      if (i !== rowIndex) {
+        range(0, d.columns).forEach((c) => candidates.push({ column: c, lane: r.lane, pathId: r.pathId }));
+      }
+    });
+    for (const c of range(0, loc.slot.column)) {
+      candidates.push({ ...loc.slot, column: c });
+    }
+    const target = candidates.find((c) => SmpDiagramOperations.isSlotActive(d, c) && !SmpDiagramOperations.getBlockAt(d, c));
+    if (!target) {
+      return null;
+    }
+    const copy: SmpBlockInstance = { ...loc.block, id: SmpDiagramOperations.newId('b') };
+    return { diagram: SmpDiagramOperations.setSlot(d, target, copy), id: copy.id };
+  }
+
+  static emptyLane(columns: number): SmpLaneSlots {
+    return Array.from({ length: columns }, () => null);
+  }
+
+  static findMerge(d: SmpDiagram, pathId: string): SmpMergeModel | undefined {
+    return d.merges.find((m) => m.pathId === pathId);
+  }
+
+  static findPath(d: SmpDiagram, pathId: string): SmpPathModel | undefined {
+    return d.paths.find((p) => p.id === pathId);
+  }
+
+  static findSplit(d: SmpDiagram, pathId: string): SmpSplitModel | undefined {
+    return d.splits.find((s) => s.pathId === pathId);
+  }
+
+  static getBlockAt(d: SmpDiagram, ref: SmpSlotRef): SmpBlockInstance | null {
+    return SmpDiagramOperations.findPath(d, ref.pathId)?.lanes[ref.lane][ref.column] ?? null;
+  }
+
+  /**
+ * Inserts a new column of the path at `index` (blocks and junctions at/after it move right) and puts `block` in it.
+ * Reuses the last column when it is empty on both lanes; otherwise grows the diagram. No-op when it cannot fit.
+ */
+  static insertBlockAt(d: SmpDiagram, at: SmpInsertAt, block: SmpBlockInstance): SmpDiagram {
+    const path = SmpDiagramOperations.findPath(d, at.pathId);
+    if (!path || at.index < 0 || at.index > d.columns) {
+      return d;
+    }
+    const shifted = (column: number | undefined, follows: boolean): number | undefined =>
+      column === undefined ? undefined : column > at.index || (column === at.index && follows) ? column + 1 : column;
+    const splitColumn = shifted(SmpDiagramOperations.findSplit(d, at.pathId)?.column, at.shiftSplit);
+    const mergeColumn = shifted(SmpDiagramOperations.findMerge(d, at.pathId)?.column, at.shiftMerge);
+
+    const last = d.columns - 1;
+    const canReuseLast =
+      at.index <= last &&
+      path.lanes[SmpLanes.A][last] === null &&
+      path.lanes[SmpLanes.B][last] === null &&
+      (splitColumn ?? 0) <= last &&
+      (mergeColumn ?? 0) <= d.columns;
+    const columns = canReuseLast ? d.columns : d.columns + 1;
+    if (columns > SMP_MAX_COLUMNS) {
+      return d;
+    }
+
+    const next = SmpDiagramOperations._mutate(d, (x) => {
+      const p = SmpDiagramOperations.findPath(x, at.pathId);
+      if (!p) {
+        return;
+      }
+      for (const lane of lanes) {
+        p.lanes[lane].splice(at.index, 0, null);
+        if (canReuseLast) {
+          p.lanes[lane].pop();
+        }
+      }
+      x.columns = columns;
+      const s = SmpDiagramOperations.findSplit(x, at.pathId);
+      if (s && splitColumn !== undefined) {
+        s.column = splitColumn;
+      }
+      const m = SmpDiagramOperations.findMerge(x, at.pathId);
+      if (m && mergeColumn !== undefined) {
+        m.column = mergeColumn;
+      }
+    });
+    return SmpDiagramOperations.setSlot(next, { column: at.index, lane: at.lane, pathId: at.pathId }, block);
+  }
+
+  static isSlotActive(d: SmpDiagram, ref: SmpSlotRef): boolean {
+    if (ref.column < 0 || ref.column >= d.columns || !SmpDiagramOperations.findPath(d, ref.pathId)) {
+      return !1;
+    }
+    if (ref.lane === SmpLanes.A) {
+      return !0;
+    }
+    const range = SmpDiagramOperations.laneRange(d, ref.pathId);
+    return !!range && ref.column >= range.start && ref.column < range.end;
+  }
+
+  /** Half-open column range `[start, end)` in which lane B is active, or null when the path has no split. */
+  static laneRange(d: SmpDiagram, pathId: string): { end: number; start: number } | null {
+    const split = SmpDiagramOperations.findSplit(d, pathId);
+    if (!split) {
+      return null;
+    }
+    const merge = SmpDiagramOperations.findMerge(d, pathId);
+    return { end: merge ? merge.column : d.columns, start: split.column };
+  }
+
+  static locate(d: SmpDiagram, id: string): SmpLocatedInstance | null {
+    for (const p of d.paths) {
+      const ios: [SmpBlockInstance, SmpIoRoles][] = [
+        [p.input, SmpIoRoles.Input],
+        [p.outputA, SmpIoRoles.OutputA],
+        [p.outputB, SmpIoRoles.OutputB],
+      ];
+      for (const [block, role] of ios) {
+        if (block.id === id) {
+          return { block, kind: SmpSelectionKinds.Io, pathId: p.id, role };
+        }
+      }
+      for (const lane of lanes) {
+        const slots = p.lanes[lane];
+        for (let column = 0; column < slots.length; column++) {
+          const block = slots[column];
+          if (block?.id === id) {
+            return { block, kind: SmpSelectionKinds.Block, slot: { column, lane, pathId: p.id } };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Moves a block to an active slot; swaps with the block already there. */
+  static moveBlock(d: SmpDiagram, id: string, to: SmpSlotRef): SmpDiagram {
+    const loc = SmpDiagramOperations.locate(d, id);
+    if (loc?.kind !== SmpSelectionKinds.Block || !SmpDiagramOperations.isSlotActive(d, to)) {
+      return d;
+    }
+    const from = loc.slot;
+    if (from.pathId === to.pathId && from.lane === to.lane && from.column === to.column) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const src = SmpDiagramOperations.findPath(x, from.pathId)?.lanes[from.lane];
+      const dst = SmpDiagramOperations.findPath(x, to.pathId)?.lanes[to.lane];
+      if (!src || !dst) {
+        return;
+      }
+      const displaced = dst[to.column];
+      dst[to.column] = src[from.column];
+      src[from.column] = displaced;
+    });
+  }
+
+  static moveMerge(d: SmpDiagram, pathId: string, column: number): SmpDiagram {
+    const split = SmpDiagramOperations.findSplit(d, pathId);
+    const merge = SmpDiagramOperations.findMerge(d, pathId);
+    if (!split || !merge) {
+      return d;
+    }
+    // Never swallow lane-B blocks: the merge stops right after the last one.
+    const lastB = (SmpDiagramOperations.findPath(d, pathId)?.lanes[SmpLanes.B] ?? []).reduce((last, b, i) => (b ? i : last), -1);
+    const target = SmpDiagramOperations.clamp(column, Math.max(split.column + 1, lastB + 1), d.columns);
+    if (target === merge.column) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const m = SmpDiagramOperations.findMerge(x, pathId);
+      if (m) {
+        m.column = target;
+      }
+    });
+  }
+
+  static moveSplit(d: SmpDiagram, pathId: string, column: number): SmpDiagram {
+    const split = SmpDiagramOperations.findSplit(d, pathId);
+    if (!split) {
+      return d;
+    }
+    const merge = SmpDiagramOperations.findMerge(d, pathId);
+    // Never swallow lane-B blocks: the split stops at the first one.
+    const firstB = SmpDiagramOperations.findPath(d, pathId)?.lanes[SmpLanes.B].findIndex((b) => b !== null) ?? -1;
+    const upper = Math.min(merge ? merge.column - 1 : d.columns - 1, firstB >= 0 ? firstB : Infinity);
+    const target = SmpDiagramOperations.clamp(column, 0, upper);
+    if (target === split.column) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const s = SmpDiagramOperations.findSplit(x, pathId);
+      if (s) {
+        s.column = target;
+      }
+    });
+  }
+
+  static newId(prefix: string): string {
+    const uuid = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    return `${prefix}_${uuid.replace(/-/g, '').slice(0, 10)}`;
+  }
+
+  static normalized(d: SmpDiagram): SmpDiagram {
+    return SmpDiagramOperations._mutate(d, () => undefined);
+  }
+
+  /** Moves by columns / lane rows (rows skip lanes that are inactive at the target column). */
+  static nudgeBlock(d: SmpDiagram, id: string, dColumn: number, dRow: number): SmpDiagram {
+    const loc = SmpDiagramOperations.locate(d, id);
+    if (loc?.kind !== SmpSelectionKinds.Block) {
+      return d;
+    }
+    const column = SmpDiagramOperations.clamp(loc.slot.column + dColumn, 0, d.columns - 1);
+    if (dRow === 0) {
+      return SmpDiagramOperations.moveBlock(d, id, { ...loc.slot, column });
+    }
+    const rows = SmpDiagramOperations.slotRows(d);
+    const start = rows.findIndex((r) => r.pathId === loc.slot.pathId && r.lane === loc.slot.lane);
+    const step = Math.sign(dRow);
+    for (let i = start + step; i >= 0 && i < rows.length; i += step) {
+      const target: SmpSlotRef = { column, lane: rows[i].lane, pathId: rows[i].pathId };
+      if (SmpDiagramOperations.isSlotActive(d, target)) {
+        return SmpDiagramOperations.moveBlock(d, id, target);
+      }
+    }
+    return d;
+  }
+
+  static removeBlock(d: SmpDiagram, id: string): SmpDiagram {
+    const loc = SmpDiagramOperations.locate(d, id);
+    return loc?.kind === SmpSelectionKinds.Block ? SmpDiagramOperations.clearSlot(d, loc.slot) : d;
+  }
+
+  /**
+ * Removes the empty column `column` of the path (blocks and junctions to its right move left).
+ * No-op when the column holds a block on either lane or when it would collapse split and merge into each other.
+ */
+  static removeColumn(d: SmpDiagram, pathId: string, column: number): SmpDiagram {
+    const path = SmpDiagramOperations.findPath(d, pathId);
+    if (!path || column < 0 || column >= d.columns || path.lanes[SmpLanes.A][column] || path.lanes[SmpLanes.B][column]) {
+      return d;
+    }
+    const shift = (c: number | undefined): number | undefined => (c !== undefined && c > column ? c - 1 : c);
+    const split = shift(SmpDiagramOperations.findSplit(d, pathId)?.column);
+    const merge = shift(SmpDiagramOperations.findMerge(d, pathId)?.column);
+    if (split !== undefined && merge !== undefined && merge <= split) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const p = SmpDiagramOperations.findPath(x, pathId);
+      if (!p) {
+        return;
+      }
+      for (const lane of lanes) {
+        p.lanes[lane].splice(column, 1);
+        p.lanes[lane].push(null);
+      }
+      const s = SmpDiagramOperations.findSplit(x, pathId);
+      if (s && split !== undefined) {
+        s.column = split;
+      }
+      const m = SmpDiagramOperations.findMerge(x, pathId);
+      if (m && merge !== undefined) {
+        m.column = merge;
+      }
+    });
+  }
+
+  static removeMerge(d: SmpDiagram, pathId: string): SmpDiagram {
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.merges = x.merges.filter((m) => m.pathId !== pathId);
+    });
+  }
+
+  static removePath(d: SmpDiagram, pathId: string): SmpDiagram {
+    if (d.paths.length <= 1) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.paths = x.paths.filter((p) => p.id !== pathId);
+    });
+  }
+
+  /** Removing the split also removes the merge and drops the B lane content. */
+  static removeSplit(d: SmpDiagram, pathId: string): SmpDiagram {
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.splits = x.splits.filter((s) => s.pathId !== pathId);
+      x.merges = x.merges.filter((m) => m.pathId !== pathId);
+    });
+  }
+
+  static renamePath(d: SmpDiagram, pathId: string, name: string): SmpDiagram {
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const p = SmpDiagramOperations.findPath(x, pathId);
+      if (p) {
+        p.name = name;
+      }
+    });
+  }
+
+  /** Replaces the instance with the given id (slot block or I/O node), keeping its position. */
+  static replaceInstance(d: SmpDiagram, id: string, replacement: SmpBlockInstance): SmpDiagram {
+    const loc = SmpDiagramOperations.locate(d, id);
+    if (!loc) {
+      return d;
+    }
+    const next: SmpBlockInstance = { ...replacement, id };
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const target = SmpDiagramOperations.locate(x, id);
+      if (!target) {
+        return;
+      }
+      const path = SmpDiagramOperations.findPath(x, target.kind === SmpSelectionKinds.Io ? target.pathId : target.slot.pathId);
+      if (!path) {
+        return;
+      }
+      if (target.kind === SmpSelectionKinds.Block) {
+        path.lanes[target.slot.lane][target.slot.column] = next;
+      } else {
+        path[target.role] = next;
+      }
+    });
+  }
+
+  /** Shrinking drops blocks beyond the new column count. */
+  static setColumns(d: SmpDiagram, columns: number): SmpDiagram {
+    const target = SmpDiagramOperations.clamp(Math.round(columns), SMP_MIN_COLUMNS, SMP_MAX_COLUMNS);
+    if (target === d.columns) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      x.columns = target;
+    });
+  }
+
+  static setSlot(d: SmpDiagram, ref: SmpSlotRef, block: SmpBlockInstance | null): SmpDiagram {
+    if (!SmpDiagramOperations.isSlotActive(d, ref)) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const path = SmpDiagramOperations.findPath(x, ref.pathId);
+      if (path) {
+        path.lanes[ref.lane][ref.column] = block;
+      }
+    });
+  }
+
+  static setSplitKind(d: SmpDiagram, pathId: string, kind: SmpSplitKinds): SmpDiagram {
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const s = SmpDiagramOperations.findSplit(x, pathId);
+      if (s) {
+        s.kind = kind;
+      }
+    });
+  }
+
+  /** Vertical order of lanes: 1A, 1B, 2A, 2B ... */
+  static slotRows(d: SmpDiagram): SmpSlotRow[] {
+    return d.paths.flatMap((p) => lanes.map((lane) => ({ lane, pathId: p.id })));
+  }
+
+  static updateBlock(d: SmpDiagram, id: string, patch: Partial<Omit<SmpBlockInstance, 'id'>>): SmpDiagram {
+    const loc = SmpDiagramOperations.locate(d, id);
+    if (!loc) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const target = SmpDiagramOperations.locate(x, id);
+      if (target) {
+        Object.assign(target.block, patch);
+      }
+    });
+  }
+
+  static updateMeta(d: SmpDiagram, patch: Partial<Pick<SmpDiagram, 'description' | 'name' | 'tags'>>): SmpDiagram {
+    return { ...d, ...patch };
+  }
+
+  // ───────────────────────────────
+  // PRIVATE STATIC METHODS
+  // ───────────────────────────────
+
+  private static _mutate(d: SmpDiagram, fn: (draft: SmpDiagram) => void): SmpDiagram {
+    const draft = structuredClone(d);
+    fn(draft);
+    return SmpDiagramOperations._normalize(draft);
+  }
+
+  /** Keeps the draft consistent: lane lengths, split/merge bounds, B-lane blocks outside the active range. */
+  private static _normalize(draft: SmpDiagram): SmpDiagram {
+    const pathIds = new Set(draft.paths.map((p) => p.id));
+    const seenSplits = new Set<string>();
+    draft.splits = draft.splits
+      .filter((s) => pathIds.has(s.pathId) && !seenSplits.has(s.pathId) && !!seenSplits.add(s.pathId))
+      .map((s) => ({ ...s, column: SmpDiagramOperations.clamp(s.column, 0, draft.columns - 1) }));
+
+    const seenMerges = new Set<string>();
+    draft.merges = draft.merges
+      .filter((m) => !!SmpDiagramOperations.findSplit(draft, m.pathId) && !seenMerges.has(m.pathId) && !!seenMerges.add(m.pathId))
+      .map((m) => {
+        const split = SmpDiagramOperations.findSplit(draft, m.pathId);
+        const min = (split?.column ?? 0) + 1;
+        return { ...m, column: SmpDiagramOperations.clamp(m.column, min, draft.columns) };
+      })
+      .filter((m) => {
+        const split = SmpDiagramOperations.findSplit(draft, m.pathId);
+        return !!split && m.column > split.column;
+      });
+
+    for (const p of draft.paths) {
+      for (const lane of lanes) {
+        const slots = p.lanes[lane];
+        slots.length = draft.columns;
+        for (let i = 0; i < draft.columns; i++) {
+          slots[i] ??= null;
+        }
+      }
+      for (let column = 0; column < draft.columns; column++) {
+        if (!SmpDiagramOperations.isSlotActive(draft, { column, lane: SmpLanes.B, pathId: p.id })) {
+          p.lanes[SmpLanes.B][column] = null;
+        }
+      }
+    }
+    return draft;
+  }
+}

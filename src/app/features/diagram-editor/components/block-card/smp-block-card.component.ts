@@ -1,0 +1,66 @@
+import { Component, computed, input } from '@angular/core';
+import { SmpBlockInstance, SmpSignalModes } from '../../shared/diagram/smp-types';
+import { SMP_CATEGORY_META, SMP_SIGNAL_COLORS } from '../../shared/registry/smp-categories';
+import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
+import { SmpBlockKinds } from '../../shared/registry/smp-types';
+import { SmpBlockIconComponent } from '../block-icon/smp-block-icon.component';
+import { SMP_GEOMETRY } from '../../shared/layout/smp-layout';
+
+const font = 'Inter, system-ui, -apple-system, Segoe UI, sans-serif';
+
+/** One node: a processing tile or a circular I/O node, centred on (x, y). Presentation attributes only (export-safe). */
+@Component({
+  host: {
+    '[attr.opacity]': 'opacity()',
+    '[attr.pointer-events]': 'ghost() ? "none" : null',
+    '[attr.transform]': 'transform()',
+  },
+  imports: [SmpBlockIconComponent],
+  selector: 'g[smpBlockCard]',
+  templateUrl: './smp-block-card.component.html',
+})
+export class SmpBlockCardComponent {
+  readonly block = input.required<SmpBlockInstance>();
+
+  readonly color = computed(() => SMP_CATEGORY_META[this.def().category].color);
+
+  readonly def = computed(() => SmpBlockRegistry.findDef(this.block().defId));
+
+  readonly font = font;
+
+  readonly geometry = SMP_GEOMETRY;
+
+  readonly ghost = input(!1);
+
+  readonly isIo = computed(() => this.def().kind !== SmpBlockKinds.Process);
+
+  readonly isNone = computed(() => this.def().id === 'in:none');
+
+  readonly isOutput = computed(() => this.def().kind === SmpBlockKinds.Output);
+
+  readonly isStereo = computed(() => this.block().signal === SmpSignalModes.Stereo);
+
+  readonly opacity = computed(() => (this.ghost() ? 0.85 : this.block().bypassed ? 0.4 : null));
+
+  readonly selected = input(!1);
+
+  readonly signalColor = computed(() => SMP_SIGNAL_COLORS[this.block().signal]);
+
+  readonly subLabel = computed(() => {
+    const label = this.block().label.trim();
+    const defLabel = this.def().label;
+    return label && label !== defLabel ? defLabel : '';
+  });
+
+  readonly title = computed(() => this.short(this.block().label.trim() || this.def().label, 13));
+
+  readonly transform = computed(() => `translate(${this.x()} ${this.y()})`);
+
+  readonly x = input.required<number>();
+
+  readonly y = input.required<number>();
+
+  short(text: string, max: number): string {
+    return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+  }
+}

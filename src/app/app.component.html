@@ -1,0 +1,48 @@
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><img class="brand-logo" src="smp-logo.png" alt="" width="34" height="34" /> Guitar FX Routing Designer</div>
+    <button type="button" class="current" title="Chain settings" (click)="store.openMeta()">{{ store.diagram().name }}</button>
+    <nav class="row">
+      <button type="button" class="btn" [disabled]="store.diagram().paths.length >= maxPaths" (click)="addPath()">+ Path</button>
+      <span class="sep"></span>
+      <button type="button" class="btn" (click)="lib.create()">New</button>
+      <button type="button" class="btn" (click)="lib.openDialog()">My chains</button>
+      <label class="btn" tabindex="0">
+        Import
+        <input type="file" accept=".json,application/json" multiple hidden (change)="onFile($event)" />
+      </label>
+      <button type="button" class="btn primary" aria-haspopup="menu" (click)="openExportMenu($event)">Export ▾</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <smp-canvas-view />
+    <div class="history-bar" role="group" aria-label="History">
+      <button type="button" class="btn" [disabled]="!store.canUndo()" (click)="store.undo()" title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
+      <button type="button" class="btn" [disabled]="!store.canRedo()" (click)="store.redo()" title="Redo (Ctrl/Cmd+Shift+Z)">↷ Redo</button>
+    </div>
+  </main>
+</div>
+
+@if (store.resolved() || store.metaOpen()) {
+  <smp-inspector class="inspector-float" />
+}
+
+<smp-context-menu />
+
+@if (lib.dialogOpen()) {
+  <smp-chains-dialog />
+}
+
+@if (store.palette()) {
+  <smp-palette-dialog />
+}
+
+@if (lib.messages().length) {
+  <div class="toast" role="status">
+    @for (m of lib.messages(); track $index) {
+      <div>{{ m }}</div>
+    }
+    <button type="button" class="btn ghost" (click)="lib.dismissMessages()">Dismiss</button>
+  </div>
+}

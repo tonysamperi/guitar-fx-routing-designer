@@ -1,0 +1,34 @@
+<div class="overlay" (pointerdown)="lib.closeDialog()">
+  <div class="palette chains" role="dialog" aria-label="My chains" (pointerdown)="$event.stopPropagation()">
+    <header class="dlg-top">
+      <h2 class="dlg-title">My chains</h2>
+      <button type="button" class="btn ghost" aria-label="Close" (click)="lib.closeDialog()">✕</button>
+    </header>
+
+    <div class="dlg-tools">
+      <input class="field" type="search" placeholder="Search chains…" [value]="query()" (input)="setQuery($event)" />
+      <button type="button" class="btn primary" (click)="lib.create()">+ New</button>
+    </div>
+
+    <div class="grid chain-grid">
+      @for (d of items(); track d.id) {
+        <div class="chain-card" [class.active]="d.id === lib.activeId()">
+          <button type="button" class="chain-open" (click)="lib.open(d.id)">
+            <span class="name">{{ d.name || 'Untitled' }}</span>
+            <span class="dim">{{ d.paths.length }} path{{ d.paths.length > 1 ? 's' : '' }} · {{ date(d.updatedAt) }}</span>
+            @if (d.tags.length) {
+              <span class="dim tags">{{ d.tags.join(', ') }}</span>
+            }
+          </button>
+          <button type="button" class="btn ghost" title="Delete" aria-label="Delete" (click)="confirmRemove(d.id, d.name)">✕</button>
+        </div>
+      } @empty {
+        <p class="dim empty">No chain matches “{{ query() }}”.</p>
+      }
+    </div>
+
+    <footer class="chains-foot">
+      <button type="button" class="btn ghost" (click)="lib.resetPresets()">Restore example chains</button>
+    </footer>
+  </div>
+</div>

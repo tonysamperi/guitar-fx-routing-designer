@@ -1,0 +1,7 @@
+.slot { cursor: pointer; transition: stroke 0.12s; }
+.slot:hover { stroke: #7c8aa0; }
+.node { cursor: grab; }
+.click { cursor: pointer; }
+.ins { opacity: 0; cursor: pointer; transition: opacity 0.12s; }
+svg:hover .ins { opacity: 0.25; }
+svg:hover .ins:hover { opacity: 1; }
