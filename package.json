@@ -1,6 +1,6 @@
 {
   "name": "@gilmouring/s",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -30,7 +30,9 @@
     "@eslint/js": "^10.0.1",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
     "typescript": "~6.0.2",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12"
   }
 }

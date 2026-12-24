@@ -64,7 +64,7 @@ textarea.field { resize: vertical; }
 
 // ---- shell
 .app {
-  display: grid; height: 100vh;
+  display: grid; height: 100vh; height: 100dvh; min-height: 0;
   grid-template: 'top' 48px 'stage' 1fr / 1fr;
 }
 
@@ -78,6 +78,7 @@ textarea.field { resize: vertical; }
   .current { max-width: 40vw; text-align: center; color: var(--dim); background: transparent; border: 0; font: inherit; cursor: pointer;
     &:hover { color: var(--text); } overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+.menu-toggle { display: none; }
 
 .panel {
   display: flex; flex-direction: column; gap: 12px; padding: 14px; overflow-y: auto;
@@ -103,7 +104,7 @@ textarea.field { resize: vertical; }
   &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 }
 .youtube-logo { width: 16px; height: 16px; }
-.help-dialog { width: min(380px, calc(100vw - 32px)); }
+.help-dialog { width: 100%; }
 .help-dialog .dlg-top { align-items: center; justify-content: space-between; }
 .help-dialog .dlg-title { margin: 0; font-size: 16px; white-space: nowrap; }
 .help-content { display: grid; gap: 10px; color: var(--dim); font-size: 13px; }
@@ -118,16 +119,13 @@ textarea.field { resize: vertical; }
 .issues { padding: 8px 10px; border: 1px solid #5b3a12; border-radius: 8px; background: #2a1d0a; color: #fbbf24; font-size: 12px; }
 
 // ---- palette
-.overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: center;
-  padding-top: 12vh; background: rgba(5, 7, 10, 0.62); backdrop-filter: blur(3px); }
 .palette {
-  width: min(720px, 94vw); max-height: 70vh; display: flex; flex-direction: column; gap: 10px; padding: 14px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: flex; flex: 1 1 auto; flex-direction: column; gap: 10px; width: 100%; min-height: 0; padding: 14px; overflow: hidden;
   header { display: flex; gap: 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--dim); font: inherit; cursor: pointer;
     &.on { color: #fff; border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent); } }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; overflow-y: auto; padding: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; min-height: 0; overflow-y: auto; padding: 2px; }
   .tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 10px;
     background: var(--panel-2); color: var(--text); font: inherit; cursor: pointer;
     .name { font-weight: 600; } .cat { font-size: 10px; color: var(--dim); }
@@ -139,9 +137,13 @@ textarea.field { resize: vertical; }
 
 // ---- narrow screens: stack panels under the canvas
 @media (max-width: 1000px) {
-  body { overflow: auto; }
-  .app { height: auto; min-height: 100vh; grid-template: 'top' auto 'stage' minmax(420px, 80vh) / 1fr; }
-  .topbar { grid-template-columns: auto 1fr; padding: 8px 14px; .current { display: none; } .brand small { display: none; } }
+  .app { grid-template: 'top' 64px 'stage' minmax(0, 1fr) / 1fr; }
+  .topbar { height: 64px; grid-template-columns: auto 1fr auto; padding: 8px 14px; .current { display: none; } .brand small { display: none; } nav { display: none; } .menu-toggle { display: inline-flex; justify-self: end; } }
+}
+
+@media (max-width: 600px), (max-height: 600px) and (orientation: portrait) {
+  .ctx { position: fixed !important; top: auto !important; right: 0 !important; bottom: 0 !important; left: 0 !important; z-index: 31; width: 100%; min-width: 0; margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+  .ctx-item { min-height: 44px; padding: 10px 12px; }
 }
 
 // ---- context menu
@@ -174,17 +176,12 @@ textarea.field { resize: vertical; }
     &:focus { outline: 2px solid var(--accent); } }
 }
 
-// ---- inspector: floating, only while something is selected
-.inspector-float {
-  position: fixed; top: 56px; right: 12px; bottom: 12px; z-index: 8; width: min(300px, calc(100vw - 24px));
-  display: flex; flex-direction: column; gap: 12px; padding: 14px; overflow-y: auto; height: fit-content; max-height: calc(100vh - 68px);
-  background: rgba(18, 21, 26, 0.96); border: 1px solid #2c3440; border-radius: 14px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
-}
+// ---- inspector content
+.inspector-content { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; padding: 14px; overflow-y: auto; }
 .insp-head { display: flex; align-items: center; justify-content: space-between; }
 
 // ---- My chains dialog
-.palette.chains { max-height: 76vh;
+.palette.chains {
   header { align-items: center; }
   .dlg-top { justify-content: space-between; }
   .dlg-title { font-size: 16px; white-space: nowrap; }
@@ -201,8 +198,7 @@ textarea.field { resize: vertical; }
   .chains-foot { display: flex; justify-content: flex-end; }
 }
 
-.split-removal { width: min(420px, calc(100vw - 32px)); padding: 18px; }
-.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding-top: 20vh; background: rgba(5, 7, 10, 0.62); backdrop-filter: blur(3px); }
+.split-removal { width: 100%; padding: 18px; }
 
 // ---- undo / redo: floating, centered over the canvas
 .history-bar {

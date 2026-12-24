@@ -1,5 +1,5 @@
-<div class="overlay" (pointerdown)="store.closePalette()">
-  <div class="palette" role="dialog" aria-label="Block palette" (pointerdown)="$event.stopPropagation()">
+<smp-responsive-dialog ariaLabel="Block palette" dialogWidth="720px" (closeRequested)="store.closePalette()">
+  <div class="palette">
     <header>
       <input
         #search
@@ -48,4 +48,4 @@
     </div>
     <footer class="dim">↑↓ navigate · Enter insert · Esc close</footer>
   </div>
-</div>
+</smp-responsive-dialog>

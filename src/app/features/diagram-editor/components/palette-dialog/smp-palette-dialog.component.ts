@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SmpBlockIconComponent } from '../block-icon/smp-block-icon.component';
 import { SMP_CATEGORY_META } from '../../shared/registry/smp-categories';
 import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
@@ -9,7 +10,7 @@ import { SmpDom } from '../../shared/dom/smp-dom';
 /** Quick-insert palette: search, category filter, keyboard navigation (arrows + Enter, Esc closes). */
 @Component({
   host: { '(document:keydown)': 'onKey($event)' },
-  imports: [SmpBlockIconComponent],
+  imports: [SmpBlockIconComponent, SmpResponsiveDialogComponent],
   selector: 'smp-palette-dialog',
   templateUrl: './smp-palette-dialog.component.html',
 })
@@ -52,10 +53,6 @@ export class SmpPaletteDialogComponent {
   onKey(ev: KeyboardEvent): void {
     const count = this.results().length;
     switch (ev.key) {
-      case 'Escape':
-        ev.preventDefault();
-        this.store.closePalette();
-        break;
       case 'ArrowDown':
         ev.preventDefault();
         this.active.set(count ? (this.active() + 1) % count : 0);

@@ -198,10 +198,10 @@
 </div>
 
 @if (helpOpen()) {
-  <div class="modal-backdrop" role="presentation" (click)="closeHelp()">
-    <section class="palette help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" (click)="$event.stopPropagation()">
+  <smp-responsive-dialog ariaLabel="Diagram help" dialogWidth="380px" (closeRequested)="closeHelp()">
+    <section class="palette help-dialog">
       <header class="dlg-top">
-        <h2 id="help-title" class="dlg-title">Diagram help</h2>
+        <h2 class="dlg-title">Diagram help</h2>
         <button type="button" class="btn ghost" aria-label="Close help" (click)="closeHelp()">✕</button>
       </header>
       <div class="help-content">
@@ -215,5 +215,5 @@
         <p>Press Del to remove</p>
       </div>
     </section>
-  </div>
+  </smp-responsive-dialog>
 }

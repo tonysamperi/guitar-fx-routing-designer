@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SMP_MAX_PATHS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
 import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../../shared/diagram/smp-types';
 import { SMP_SIGNAL_COLORS } from '../../shared/registry/smp-categories';
@@ -61,7 +62,7 @@ const splitGlyph: Record<SmpSplitKinds, string> = {
 /** SVG renderer of the diagram: grid of lanes, wires, nodes, drag & drop. All geometry comes from `computeLayout`. */
 @Component({
   host: { class: 'canvas-host' },
-  imports: [SmpBlockCardComponent],
+  imports: [SmpBlockCardComponent, SmpResponsiveDialogComponent],
   selector: 'smp-canvas-view',
   styleUrl: './smp-canvas-view.component.scss',
   templateUrl: './smp-canvas-view.component.html',
@@ -99,8 +100,6 @@ export class SmpCanvasViewComponent {
   });
 
   readonly geometry = SMP_GEOMETRY;
-
-  readonly version = SMP_APP_VERSION;
 
   readonly helpOpen = signal(!1);
 
@@ -160,6 +159,8 @@ export class SmpCanvasViewComponent {
 
   readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
 
+  readonly version = SMP_APP_VERSION;
+
   readonly viewBox = computed(() => `0 0 ${this.layout().width} ${this.layout().height}`);
 
   readonly viewportW = signal(0);
@@ -206,10 +207,6 @@ export class SmpCanvasViewComponent {
 
   fit(): void {
     this.zoom.set(null);
-  }
-
-  openHelp(): void {
-    this.helpOpen.set(!0);
   }
 
   /** Left click on a (+): add a block right there. */
@@ -393,6 +390,10 @@ export class SmpCanvasViewComponent {
     ev.preventDefault();
     const rect = this.scroller().nativeElement.getBoundingClientRect();
     this.setZoom(this.scale() * Math.exp(-ev.deltaY * 0.01), { x: ev.clientX - rect.left, y: ev.clientY - rect.top });
+  }
+
+  openHelp(): void {
+    this.helpOpen.set(!0);
   }
 
   openSlot(slot: SmpSlotRef): void {

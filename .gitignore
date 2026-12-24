@@ -40,6 +40,7 @@ testem.log
 __screenshots__/
 .impeccable
 .claude
+.junie
 
 # System files
 .DS_Store

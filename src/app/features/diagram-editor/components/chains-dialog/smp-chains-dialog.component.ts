@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SmpLibraryStore } from '../../services/smp-library-store.service';
 import { SmpDom } from '../../shared/dom/smp-dom';
 
 /** "My chains": every saved diagram, searchable. Opening one replaces the edited chain. */
 @Component({
-  host: { '(document:keydown.escape)': 'lib.closeDialog()' },
+  imports: [SmpResponsiveDialogComponent],
   selector: 'smp-chains-dialog',
   templateUrl: './smp-chains-dialog.component.html',
 })

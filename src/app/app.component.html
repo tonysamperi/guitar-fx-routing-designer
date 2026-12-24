@@ -2,6 +2,7 @@
   <header class="topbar">
     <div class="brand"><img class="brand-logo" src="smp-logo.png" alt="" width="34" height="34" /> Guitar FX Routing Designer</div>
     <button type="button" class="current" title="Chain settings" (click)="store.openMeta()">{{ store.diagram().name }}</button>
+    <button type="button" class="menu-toggle" aria-label="Open menu" title="Open menu" (click)="openMenu($event)">☰</button>
     <nav class="row">
       <button type="button" class="btn" [disabled]="store.diagram().paths.length >= maxPaths" (click)="addPath()">+ Path</button>
       <span class="sep"></span>
@@ -25,7 +26,9 @@
 </div>
 
 @if (store.resolved() || store.metaOpen()) {
-  <smp-inspector class="inspector-float" />
+  <smp-responsive-dialog ariaLabel="Inspector" dialogWidth="300px" (closeRequested)="store.closeInspector()">
+    <smp-inspector class="inspector-content" />
+  </smp-responsive-dialog>
 }
 
 <smp-context-menu />

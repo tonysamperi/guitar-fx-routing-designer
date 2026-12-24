@@ -1,5 +1,5 @@
-<div class="overlay" (pointerdown)="lib.closeDialog()">
-  <div class="palette chains" role="dialog" aria-label="My chains" (pointerdown)="$event.stopPropagation()">
+<smp-responsive-dialog ariaLabel="My chains" dialogWidth="720px" (closeRequested)="lib.closeDialog()">
+  <div class="palette chains">
     <header class="dlg-top">
       <h2 class="dlg-title">My chains</h2>
       <button type="button" class="btn ghost" aria-label="Close" (click)="lib.closeDialog()">✕</button>
@@ -31,4 +31,4 @@
       <button type="button" class="btn ghost" (click)="lib.resetPresets()">Restore example chains</button>
     </footer>
   </div>
-</div>
+</smp-responsive-dialog>

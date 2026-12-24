@@ -2,6 +2,7 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import { SMP_MAX_PATHS } from './features/diagram-editor/shared/diagram/smp-diagram';
 import { SmpSelectionKinds } from './features/diagram-editor/shared/diagram/smp-types';
 import { SmpCanvasViewComponent } from './features/diagram-editor/components/canvas-view/smp-canvas-view.component';
+import { SmpResponsiveDialogComponent } from './components/responsive-dialog/smp-responsive-dialog.component';
 import { SmpExportBackgrounds, SmpGraphicExport } from './features/diagram-editor/shared/export/smp-graphic-export';
 import { SmpInspectorComponent } from './features/diagram-editor/components/inspector/smp-inspector.component';
 import { SmpChainsDialogComponent } from './features/diagram-editor/components/chains-dialog/smp-chains-dialog.component';
@@ -14,7 +15,7 @@ import { SmpSplitRemovalDialogComponent } from './features/diagram-editor/compon
 
 @Component({
   host: { '(document:keydown)': 'onKey($event)' },
-  imports: [SmpCanvasViewComponent, SmpChainsDialogComponent, SmpContextMenuComponent, SmpInspectorComponent, SmpPaletteDialogComponent, SmpSplitRemovalDialogComponent],
+  imports: [SmpCanvasViewComponent, SmpChainsDialogComponent, SmpContextMenuComponent, SmpInspectorComponent, SmpPaletteDialogComponent, SmpResponsiveDialogComponent, SmpSplitRemovalDialogComponent],
   selector: 'smp-root',
   templateUrl: './app.component.html',
 })
@@ -128,5 +129,20 @@ export class SmpAppComponent {
         y,
       });
     show();
+  }
+
+  openMenu(ev: MouseEvent): void {
+    const el = ev.currentTarget;
+    const rect = el instanceof HTMLElement ? el.getBoundingClientRect() : null;
+    this.store.menu.set({
+      items: [
+        { label: '+ Path', disabled: this.store.diagram().paths.length >= this.maxPaths, run: () => this.addPath() },
+        { label: 'New', run: () => this.lib.create() },
+        { label: 'My chains', run: () => this.lib.openDialog() },
+        { label: 'Export', run: () => this.openExportMenu(ev) },
+      ],
+      x: rect?.left ?? ev.clientX,
+      y: rect?.bottom ?? ev.clientY,
+    });
   }
 }

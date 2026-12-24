@@ -1,0 +1,13 @@
+<div class="responsive-dialog-backdrop">
+  <button type="button" class="responsive-dialog-dismiss" aria-label="Close dialog" (click)="requestClose()"></button>
+  <section
+    class="responsive-dialog-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="ariaLabel()"
+    [style.--dialog-width]="dialogWidth()"
+    tabindex="-1"
+  >
+    <ng-content />
+  </section>
+</div>

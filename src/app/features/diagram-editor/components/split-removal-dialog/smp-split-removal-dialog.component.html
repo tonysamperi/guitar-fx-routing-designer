@@ -1,6 +1,6 @@
-<div class="modal-backdrop" role="presentation" (click)="cancel()">
-  <section class="palette split-removal" role="dialog" aria-modal="true" aria-labelledby="split-removal-title" (click)="$event.stopPropagation()">
-    <h2 id="split-removal-title" class="dlg-title">Remove split</h2>
+<smp-responsive-dialog ariaLabel="Remove split" dialogWidth="420px" (closeRequested)="cancel()">
+  <section class="palette split-removal">
+    <h2 class="dlg-title">Remove split</h2>
     <p class="dim">Choose the branch to keep. The other branch is removed.</p>
     <div class="row">
       @for (label of store.splitRemoval()?.branchLabels ?? []; track $index) {
@@ -9,4 +9,4 @@
       <button type="button" class="btn ghost" (click)="cancel()">Cancel</button>
     </div>
   </section>
-</div>
+</smp-responsive-dialog>
