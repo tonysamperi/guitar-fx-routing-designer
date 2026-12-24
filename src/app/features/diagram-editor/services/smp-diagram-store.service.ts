@@ -2,7 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { SmpSignalConnections } from '../shared/diagram/smp-connections';
 import { SmpDiagramOperations } from '../shared/diagram/smp-diagram';
 import { SmpDiagramValidation } from '../shared/diagram/smp-validation';
-import { SmpDiagram, SmpSelection, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../shared/diagram/smp-types';
+import { SmpDiagram, SmpLanes, SmpSelection, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../shared/diagram/smp-types';
 import { SmpDiagramPresets } from '../shared/presets/smp-presets';
 import { SMP_KNOWN_DEF_IDS, SmpBlockRegistry } from '../shared/registry/smp-registry';
 import { SmpPaletteTargetKinds } from '../shared/state/smp-palette-target-kinds.enum';
@@ -24,10 +24,17 @@ interface History {
   present: SmpDiagram;
 }
 
+export interface SmpSplitRemovalRequest {
+  branchLabels: readonly string[];
+  merges: boolean;
+  pathId: string;
+}
+
 const splitKindByDef: Record<string, SmpSplitKinds> = {
   'fx:split-ab': SmpSplitKinds.AB,
   'fx:split-crossover': SmpSplitKinds.Crossover,
   'fx:split-dynamic': SmpSplitKinds.Dynamic,
+  'fx:split-stereo-y': SmpSplitKinds.StereoY,
   'fx:split-y': SmpSplitKinds.Y,
 };
 
@@ -85,6 +92,8 @@ export class SmpDiagramStore {
   });
 
   readonly selection = signal<SmpSelection | null>(null);
+
+  readonly splitRemoval = signal<SmpSplitRemovalRequest | null>(null);
 
   // ───────────────────────────────
   // PRIVATE FIELDS
@@ -304,7 +313,7 @@ export class SmpDiagramStore {
         this.removePathById(r.path.id);
         return;
       case SmpSelectionKinds.Split:
-        this.apply((d) => SmpDiagramOperations.removeSplit(d, r.split.pathId));
+        this.requestSplitRemoval(r.split.pathId);
         break;
       case SmpSelectionKinds.Merge:
         this.apply((d) => SmpDiagramOperations.removeMerge(d, r.merge.pathId));
@@ -316,8 +325,39 @@ export class SmpDiagramStore {
   }
 
   removeSplitFrom(pathId: string): void {
-    this.apply((d) => SmpDiagramOperations.removeSplit(d, pathId));
+    this.requestSplitRemoval(pathId);
+  }
+
+  cancelSplitRemoval(): void {
+    this.splitRemoval.set(null);
+  }
+
+  confirmSplitRemoval(branchIndex: number): void {
+    const request = this.splitRemoval();
+    if (!request) {
+      return;
+    }
+    this.apply((d) => SmpDiagramOperations.removeSplit(d, request.pathId, branchIndex));
+    this.splitRemoval.set(null);
     this.clearSelection();
+  }
+
+  requestSplitRemoval(pathId: string): void {
+    const d = this.diagram();
+    const split = SmpDiagramOperations.findSplit(d, pathId);
+    const path = SmpDiagramOperations.findPath(d, pathId);
+    if (!split || !path) {
+      return;
+    }
+    const merge = SmpDiagramOperations.findMerge(d, pathId);
+    const end = merge?.column ?? d.columns;
+    const hasBlocks = [SmpLanes.A, SmpLanes.B].map((lane) => path.lanes[lane].slice(split.column, end).some(Boolean));
+    if (merge && hasBlocks.filter(Boolean).length <= 1) {
+      this.apply((current) => SmpDiagramOperations.removeSplit(current, pathId, hasBlocks.findIndex(Boolean)));
+      this.clearSelection();
+      return;
+    }
+    this.splitRemoval.set({ branchLabels: ['Branch A', 'Branch B'], merges: !!merge, pathId });
   }
 
   select(kind: SmpSelectionKinds, id: string): void {

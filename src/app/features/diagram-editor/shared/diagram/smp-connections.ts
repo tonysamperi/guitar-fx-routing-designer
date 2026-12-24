@@ -1,5 +1,5 @@
 import { SmpDiagramOperations } from './smp-diagram';
-import { SmpBlockInstance, SmpConnection, SmpDiagram, SmpLanes, SmpSignalModes } from './smp-types';
+import { SmpBlockInstance, SmpConnection, SmpDiagram, SmpLanes, SmpSignalModes, SmpSplitKinds } from './smp-types';
 
 enum NodeKinds {
   Block,
@@ -18,7 +18,7 @@ function outSignal(block: SmpBlockInstance, incoming: SmpSignalModes): SmpSignal
   if (block.bypassed) {
     return incoming;
   }
-  return block.signal === SmpSignalModes.Stereo ? SmpSignalModes.Stereo : incoming;
+  return block.signal;
 }
 
 export class SmpSignalConnections {
@@ -28,7 +28,7 @@ export class SmpSignalConnections {
 
   /**
  * Derives the wires of the graph. Empty slots are pass-through, so a wire may span several columns.
- * Signal rule: a node outputs Stereo if it is Stereo itself or if its input already was; a merge is Stereo if either branch is.
+ * Signal rule: active blocks set their output mode, normal splits create two Mono branches, Stereo Y creates two Stereo branches, and a merge is Stereo if either branch is.
  */
   static computeConnections(d: SmpDiagram): SmpConnection[] {
     const out: SmpConnection[] = [];
@@ -69,8 +69,10 @@ export class SmpSignalConnections {
           link(prevId, item.id, SmpLanes.A, signal);
           prevId = item.id;
 
+          const splitSignal = split?.kind === SmpSplitKinds.StereoY ? SmpSignalModes.Stereo : SmpSignalModes.Mono;
+          signal = splitSignal;
           let bPrev = item.id;
-          let bSignal = signal;
+          let bSignal = splitSignal;
           if (range) {
             for (let column = range.start; column < range.end; column++) {
               const block = path.lanes[SmpLanes.B][column];

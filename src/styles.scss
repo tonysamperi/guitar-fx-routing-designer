@@ -190,6 +190,9 @@ textarea.field { resize: vertical; }
   .chains-foot { display: flex; justify-content: flex-end; }
 }
 
+.split-removal { width: min(420px, calc(100vw - 32px)); padding: 18px; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding-top: 20vh; background: rgba(5, 7, 10, 0.62); backdrop-filter: blur(3px); }
+
 // ---- undo / redo: floating, centered over the canvas
 .history-bar {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; gap: 4px; padding: 4px;

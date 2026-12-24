@@ -38,6 +38,10 @@
   <smp-palette-dialog />
 }
 
+@if (store.splitRemoval()) {
+  <smp-split-removal-dialog />
+}
+
 @if (lib.messages().length) {
   <div class="toast" role="status">
     @for (m of lib.messages(); track $index) {

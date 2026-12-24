@@ -4,6 +4,7 @@ import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotR
 import { SMP_SIGNAL_COLORS } from '../../shared/registry/smp-categories';
 import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
 import { SmpDom } from '../../shared/dom/smp-dom';
+import { SmpBranchView } from '../../shared/diagram/smp-branch-view';
 import { SmpDiagramStore, SmpMenuItem, SmpPaletteTargetKinds } from '../../services/smp-diagram-store.service';
 import { SmpBlockCardComponent } from '../block-card/smp-block-card.component';
 import { SMP_GEOMETRY, SmpInsertMarker, SmpPoint, SmpLayoutOperations } from '../../shared/layout/smp-layout';
@@ -52,6 +53,7 @@ const splitGlyph: Record<SmpSplitKinds, string> = {
   [SmpSplitKinds.AB]: 'A/B',
   [SmpSplitKinds.Crossover]: 'XOV',
   [SmpSplitKinds.Dynamic]: 'DYN',
+  [SmpSplitKinds.StereoY]: 'SY',
   [SmpSplitKinds.Y]: 'Y',
 };
 
@@ -85,14 +87,14 @@ export class SmpCanvasViewComponent {
   readonly emptySlots = computed(() => {
     const d = this.store.diagram();
     const layout = this.layout();
-    return d.paths.flatMap((p) =>
-      [SmpLanes.A, SmpLanes.B].flatMap((lane) =>
-        p.lanes[lane].flatMap((block, column) => {
-          const slot: SmpSlotRef = { column, lane, pathId: p.id };
-          return block || !SmpDiagramOperations.isSlotActive(d, slot) ? [] : [{ key: `${p.id}${lane}${column}`, slot, ...layout.slotPos(slot) }];
-        }),
-      ),
-    );
+    return SmpBranchView.fromDiagram(d).flatMap((branch) => {
+      const column = branch.placeholderColumn;
+      if (column === null || !branch.pathId || branch.lane === undefined || !SmpDiagramOperations.isSlotActive(d, { column, lane: branch.lane, pathId: branch.pathId })) {
+        return [];
+      }
+      const slot: SmpSlotRef = { column, lane: branch.lane, pathId: branch.pathId };
+      return [{ key: `${branch.pathId}${branch.lane}${branch.start}${branch.end}`, slot, ...layout.slotPos(slot) }];
+    });
   });
 
   readonly geometry = SMP_GEOMETRY;

@@ -76,6 +76,7 @@ export const SMP_BLOCK_CATALOG: readonly SmpBlockDefinition[] = [
   // ---- Routing (split / merge are graph nodes, not blocks: handled by the store)
   fx('split-y', SmpBlockCategories.Routing, 'Split Y', 'split', mono, ['split', 'parallel', 'branch']),
   fx('split-ab', SmpBlockCategories.Routing, 'Split A/B', 'split', mono, ['split', 'parallel', 'branch']),
+  fx('split-stereo-y', SmpBlockCategories.Routing, 'Stereo Y', 'split', stereo, ['split', 'stereo', 'parallel', 'branch']),
   fx('split-crossover', SmpBlockCategories.Routing, 'Split Crossover', 'split', mono, ['split', 'frequency']),
   fx('split-dynamic', SmpBlockCategories.Routing, 'Split Dynamic', 'split', mono, ['split', 'dynamic']),
   fx('merge', SmpBlockCategories.Routing, 'Merge', 'merge', mono, ['mix', 'join']),

@@ -10,10 +10,11 @@ import { SmpDiagramStore } from './features/diagram-editor/services/smp-diagram-
 import { SmpLibraryStore } from './features/diagram-editor/services/smp-library-store.service';
 import { SmpContextMenuComponent } from './features/diagram-editor/components/context-menu/smp-context-menu.component';
 import { SmpDom } from './features/diagram-editor/shared/dom/smp-dom';
+import { SmpSplitRemovalDialogComponent } from './features/diagram-editor/components/split-removal-dialog/smp-split-removal-dialog.component';
 
 @Component({
   host: { '(document:keydown)': 'onKey($event)' },
-  imports: [SmpCanvasViewComponent, SmpChainsDialogComponent, SmpContextMenuComponent, SmpInspectorComponent, SmpPaletteDialogComponent],
+  imports: [SmpCanvasViewComponent, SmpChainsDialogComponent, SmpContextMenuComponent, SmpInspectorComponent, SmpPaletteDialogComponent, SmpSplitRemovalDialogComponent],
   selector: 'smp-root',
   templateUrl: './app.component.html',
 })

@@ -59,7 +59,7 @@
     <label class="lbl">Type
       <select class="field" [value]="sp.kind" (change)="setSplitKind(sp.pathId, $event)">
         @for (k of splitKinds; track k) {
-          <option [value]="k" [selected]="k === sp.kind">{{ k.toUpperCase() }}</option>
+          <option [value]="k" [selected]="k === sp.kind">{{ splitKindLabel(k) }}</option>
         }
       </select>
     </label>
@@ -118,9 +118,6 @@
     </label>
     <label class="lbl">Tags (comma separated)
       <input class="field" type="text" [value]="d.tags.join(', ')" (change)="setTags($event)" />
-    </label>
-    <label class="lbl">Columns per path
-      <input class="field" type="number" [min]="minColumns" [max]="maxColumns" [value]="d.columns" (change)="setColumns($event)" />
     </label>
     <div class="dim">{{ d.paths.length }} / {{ maxPaths }} paths · schema v{{ d.schemaVersion }}</div>
     @if (store.issues().length) {

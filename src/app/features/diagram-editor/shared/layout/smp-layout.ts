@@ -1,4 +1,5 @@
 import { SmpDiagramOperations } from '../diagram/smp-diagram';
+import { SmpBranchView } from '../diagram/smp-branch-view';
 import { SmpConnection, SmpDiagram, SmpLanes, SmpSlotRef } from '../diagram/smp-types';
 import { SmpPoint } from './smp-point.model';
 import { SmpPathLayout } from './smp-path-layout.model';
@@ -47,31 +48,17 @@ export class SmpLayoutOperations {
   static computeInsertMarkers(d: SmpDiagram, layout: SmpDiagramLayout): SmpInsertMarker[] {
     const out: SmpInsertMarker[] = [];
     const side = (SMP_GEOMETRY.junctionR + (SMP_GEOMETRY.colW + SMP_GEOMETRY.junctionGutter - SMP_GEOMETRY.cardW) / 2) / 2;
-    for (const pl of layout.paths) {
-      const split = SmpDiagramOperations.findSplit(d, pl.pathId);
-      const merge = SmpDiagramOperations.findMerge(d, pl.pathId);
-      const yA = pl.laneY[SmpLanes.A];
-      const yB = pl.laneY[SmpLanes.B];
-      for (let b = 0; b <= d.columns; b++) {
-        const bx = layout.boundaryX(pl.pathId, b);
-        const add = (lane: SmpLanes, dx: number, y: number, shiftSplit = !1, shiftMerge = !1): void => {
-          out.push({ index: b, key: `${pl.pathId}:${lane}:${b}:${dx}`, lane, pathId: pl.pathId, shiftMerge, shiftSplit, x: bx + dx, y });
-        };
-        if (split && split.column === b) {
-          add(SmpLanes.A, -side, pl.trunkY, !0);
-          add(SmpLanes.A, side, yA);
-          add(SmpLanes.B, side, yB);
-        } else if (merge && merge.column === b) {
-          add(SmpLanes.A, -side, yA, !1, !0);
-          add(SmpLanes.B, -side, yB, !1, !0);
-          add(SmpLanes.A, side, pl.trunkY);
-        } else if (split && b > split.column && (!merge || b < merge.column)) {
-          add(SmpLanes.A, 0, yA);
-          add(SmpLanes.B, 0, yB);
-        } else {
-          add(SmpLanes.A, 0, pl.trunkY);
-        }
+    for (const branch of SmpBranchView.fromDiagram(d)) {
+      if (!branch.pathId || branch.lane === undefined) {
+        continue;
       }
+      const pathId = branch.pathId;
+      const lane = branch.lane;
+      const split = SmpDiagramOperations.findSplit(d, pathId);
+      const merge = SmpDiagramOperations.findMerge(d, pathId);
+      branch.markerBoundaries().forEach(({ boundary, column }) => {
+        SmpLayoutOperations._addBlockMarker(out, layout, pathId, lane, column, boundary, side, split, merge);
+      });
     }
     return out;
   }
@@ -79,6 +66,7 @@ export class SmpLayoutOperations {
   /** Pure geometry for a diagram: no Angular, no DOM. */
   static computeLayout(d: SmpDiagram): SmpDiagramLayout {
     const { cardH, colW, ioGap, ioR, labelW, laneH, padX, padY, pathGap } = SMP_GEOMETRY;
+    const columns = SmpLayoutOperations._visibleColumns(d);
     const inputX = padX + labelW + ioR;
     const colsStart = inputX + ioR + ioGap;
     // Per-path horizontal map: split/merge boundaries get an extra gutter, in-line blocks stay close together.
@@ -91,7 +79,7 @@ export class SmpLayoutOperations {
     const boundaryX = (pathId: string, c: number): number =>
       colsStart + c * colW + gutter(pathId, (j) => j < c) + (junctionColumns(pathId).includes(c) ? SMP_GEOMETRY.junctionGutter / 2 : 0);
     const extra = Math.max(0, ...d.paths.map((p) => junctionColumns(p.id).length)) * SMP_GEOMETRY.junctionGutter;
-    const outputX = colsStart + d.columns * colW + extra + ioGap + ioR;
+    const outputX = colsStart + columns * colW + extra + ioGap + ioR;
 
     const nodes = new Map<string, SmpPoint>();
     let cursor = padY;
@@ -131,7 +119,7 @@ export class SmpLayoutOperations {
       let best: { dist: number; ref: SmpSlotRef } | null = null;
       for (const pl of paths) {
         let column = 0;
-        for (let c = 1; c < d.columns; c++) {
+        for (let c = 1; c < columns; c++) {
           if (Math.abs(x - colX(pl.pathId, c)) < Math.abs(x - colX(pl.pathId, column))) {
             column = c;
           }
@@ -187,5 +175,52 @@ export class SmpLayoutOperations {
       d += `L${to.x} ${rail}`;
     }
     return d;
+  }
+
+  // ───────────────────────────────
+  // PRIVATE STATIC METHODS
+  // ───────────────────────────────
+
+  private static _addBlockMarker(
+    out: SmpInsertMarker[],
+    layout: SmpDiagramLayout,
+    pathId: string,
+    lane: SmpLanes,
+    blockColumn: number,
+    boundary: number,
+    side: number,
+    split: ReturnType<typeof SmpDiagramOperations.findSplit>,
+    merge: ReturnType<typeof SmpDiagramOperations.findMerge>,
+  ): void {
+    const beforeBlock = boundary === blockColumn;
+    const atSplit = split?.column === boundary;
+    const atMerge = merge?.column === boundary;
+    const dx = atSplit || atMerge ? (beforeBlock ? side : -side) : 0;
+    const key = `${pathId}:${lane}:${boundary}:${dx}`;
+    if (out.some((marker) => marker.key === key)) {
+      return;
+    }
+    out.push({
+      index: boundary,
+      key,
+      lane,
+      pathId,
+      shiftMerge: atMerge && !beforeBlock,
+      shiftSplit: atSplit && !beforeBlock,
+      x: layout.boundaryX(pathId, boundary) + dx,
+      y: layout.slotPos({ column: blockColumn, lane, pathId }).y,
+    });
+  }
+
+  private static _visibleColumns(d: SmpDiagram): number {
+    return Math.max(
+      1,
+      ...d.paths.map((path) => {
+        const lastBlock = Math.max(...[SmpLanes.A, SmpLanes.B].map((lane) => path.lanes[lane].reduce((last, block, column) => (block ? column + 1 : last), 0)));
+        const split = SmpDiagramOperations.findSplit(d, path.id)?.column ?? 0;
+        const merge = SmpDiagramOperations.findMerge(d, path.id)?.column ?? 0;
+        return Math.max(lastBlock, split + 1, merge + (SmpDiagramOperations.findMerge(d, path.id) ? 1 : 0));
+      }),
+    );
   }
 }

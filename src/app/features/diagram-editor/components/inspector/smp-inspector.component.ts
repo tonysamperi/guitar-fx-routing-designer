@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { SmpBlockIconComponent } from '../block-icon/smp-block-icon.component';
-import { SMP_MAX_COLUMNS, SMP_MAX_PATHS, SMP_MIN_COLUMNS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
+import { SMP_MAX_PATHS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
 import { SmpIoRoles, SmpSelectionKinds, SmpSignalModes, SmpSplitKinds } from '../../shared/diagram/smp-types';
 import { SMP_CATEGORY_META } from '../../shared/registry/smp-categories';
 import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
@@ -49,16 +49,12 @@ export class SmpInspectorComponent {
     return i?.kind === SmpSelectionKinds.Io && i.role !== SmpIoRoles.Input;
   });
 
-  readonly maxColumns = SMP_MAX_COLUMNS;
-
   readonly maxPaths = SMP_MAX_PATHS;
 
   readonly merge = computed(() => {
     const r = this.store.resolved();
     return r?.kind === SmpSelectionKinds.Merge ? r.merge : null;
   });
-
-  readonly minColumns = SMP_MIN_COLUMNS;
 
   readonly path = computed(() => {
     const r = this.store.resolved();
@@ -140,10 +136,6 @@ export class SmpInspectorComponent {
     this._patch({ bypassed: SmpDom.isChecked(ev) });
   }
 
-  setColumns(ev: Event): void {
-    this.store.apply((d) => SmpDiagramOperations.setColumns(d, Number(SmpDom.inputValue(ev)) || d.columns));
-  }
-
   setDescription(ev: Event): void {
     this.store.apply((d) => SmpDiagramOperations.updateMeta(d, { description: SmpDom.inputValue(ev) }), 'meta:description');
   }
@@ -159,6 +151,17 @@ export class SmpInspectorComponent {
 
   setSignal(signal: SmpSignalModes): void {
     this._patch({ signal });
+  }
+
+  splitKindLabel(kind: SmpSplitKinds): string {
+    const labels: Record<SmpSplitKinds, string> = {
+      [SmpSplitKinds.AB]: 'A/B',
+      [SmpSplitKinds.Crossover]: 'Crossover',
+      [SmpSplitKinds.Dynamic]: 'Dynamic',
+      [SmpSplitKinds.StereoY]: 'Stereo Y',
+      [SmpSplitKinds.Y]: 'Y',
+    };
+    return labels[kind];
   }
 
   setSplitKind(pathId: string, ev: Event): void {
