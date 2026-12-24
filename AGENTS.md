@@ -93,6 +93,48 @@ Organise class members using a consistent and readable structure, based on visib
    - Functions: `smpSomeFunction`
 - **Enums** must be **plural**, e.g. `SmpValueTypes`
 
+## 🟦 File Naming Convention
+
+- File names must use `kebab-case`.
+- File names must describe their contents and include the role of the exported entity.
+- Prefer one responsibility per file.
+- Apply the `smp` prefix to repository-specific TypeScript file names.
+- Examples:
+   - Class: `SmpFoo` => `smp-foo.class.ts`
+   - Interface: `SmpBar` => `smp-bar.interface.ts`
+   - Constant: `SMP_FOO` => `smp-foo.const.ts`
+   - Function: `smpFoo` => `smp-foo.function.ts`
+   - Enum: `SmpFooTypes` => `smp-foo-types.enum.ts`
+   - Namespace: `SmpFooTypes` => `smp-foo-types.namespace.ts`
+- Angular-specific file roles use the following suffixes:
+   - Component: `smp-foo.component.ts`
+   - Directive: `smp-foo.directive.ts`
+   - Pipe: `smp-foo.pipe.ts`
+   - Service: `smp-foo.service.ts`
+   - Guard: `smp-foo.guard.ts`
+   - Interceptor: `smp-foo.interceptor.ts`
+   - Provider: `smp-foo.provider.ts`
+- Supporting file roles use the following suffixes:
+   - Config: `smp-foo.config.ts`
+   - Routes: `smp-foo.routes.ts`
+   - Schema: `smp-foo.schema.ts`
+   - Repository: `smp-foo.repository.ts`
+   - Store: `smp-foo.store.ts`
+- A component's related template and stylesheet must keep the component base name:
+   - `smp-foo.component.html`
+   - `smp-foo.component.scss`
+- Test files must keep the tested file's base name and use the `.spec.ts` suffix:
+   - `smp-foo.component.spec.ts`
+   - `smp-foo.service.spec.ts`
+- Standard Angular names are exceptions:
+   - `app.component.ts`
+   - `app.component.html`
+   - `main.ts`
+   - `styles.scss`
+- Do not use generic file names such as `utils.ts` or `helpers.ts`.
+- Utility behaviour must belong to an exported class with static members, following the corresponding responsibility-based file name, for example `smp-foo.class.ts`.
+- Existing files that predate this convention can be migrated separately; new files must follow this convention.
+
 ## 🟦 TypeScript Singletons (Optional)
 
 Use a manual singleton only when a single shared instance is necessary and no dependency injection container manages its lifetime. In Angular, prefer dependency injection with `@Injectable({providedIn: "root"})` for application-wide services.
