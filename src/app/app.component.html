@@ -41,12 +41,3 @@
 @if (store.splitRemoval()) {
   <smp-split-removal-dialog />
 }
-
-@if (lib.messages().length) {
-  <div class="toast" role="status">
-    @for (m of lib.messages(); track $index) {
-      <div>{{ m }}</div>
-    }
-    <button type="button" class="btn ghost" (click)="lib.dismissMessages()">Dismiss</button>
-  </div>
-}

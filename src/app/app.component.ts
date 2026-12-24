@@ -37,7 +37,7 @@ export class SmpAppComponent {
     const exported = SmpGraphicExport.buildSvgExport(this._canvas().svgElement(), this.background());
     SmpGraphicExport.svgToPng(exported)
       .then((blob) => SmpGraphicExport.downloadBlob(blob, `${SmpGraphicExport.slugify(this.store.diagram().name)}.png`))
-      .catch((e: unknown) => this.lib.messages.set([`PNG export failed: ${e instanceof Error ? e.message : String(e)}`]));
+      .catch((e: unknown) => this.lib.notifyError(`PNG export failed: ${e instanceof Error ? e.message : String(e)}`));
   }
 
   exportSvg(): void {

@@ -1,4 +1,5 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { ToastrService } from '@openng/ngx-toastr';
 import { SmpDiagramSerialization } from '../shared/diagram/smp-serialization';
 import { SmpDiagram } from '../shared/diagram/smp-types';
 import { SmpGraphicExport } from '../shared/export/smp-graphic-export';
@@ -22,8 +23,6 @@ export class SmpLibraryStore {
 
   readonly dialogOpen = signal(!1);
 
-  readonly messages = signal<string[]>([]);
-
   // ───────────────────────────────
   // PRIVATE FIELDS
   // ───────────────────────────────
@@ -31,6 +30,8 @@ export class SmpLibraryStore {
   private _canPersist = !0;
 
   private readonly _store = inject(SmpDiagramStore);
+
+  private readonly _toastr = inject(ToastrService);
 
   // ───────────────────────────────
   // CONSTRUCTOR
@@ -65,8 +66,16 @@ export class SmpLibraryStore {
     this._add(SmpDiagramPresets.createBlankDiagram());
   }
 
-  dismissMessages(): void {
-    this.messages.set([]);
+  notifyError(message: string): void {
+    this._toastr.error(message);
+  }
+
+  notifySuccess(message: string): void {
+    this._toastr.success(message);
+  }
+
+  notifyWarning(message: string): void {
+    this._toastr.warning(message);
   }
 
   exportActive(): void {
@@ -86,11 +95,11 @@ export class SmpLibraryStore {
       this.diagrams.update((list) => [...list, ...incoming]);
       this.open(incoming[0].id);
     }
-    const notes = [...result.errors.map((e) => `Import error: ${e}`), ...result.warnings.map((w) => `Import warning: ${w}`)];
     if (incoming.length > 0) {
-      notes.unshift(`Imported ${incoming.length} diagram(s).`);
+      this.notifySuccess(`Imported ${incoming.length} diagram(s).`);
     }
-    this.messages.set(notes);
+    result.errors.forEach((error) => this.notifyError(`Import error: ${error}`));
+    result.warnings.forEach((warning) => this.notifyWarning(`Import warning: ${warning}`));
     this._persist();
   }
 
@@ -159,7 +168,7 @@ export class SmpLibraryStore {
       storage.setItem(storageKey, SmpDiagramSerialization.serializeCollection(this.diagrams()));
       storage.setItem(activeKey, this.activeId());
     } catch {
-      this.messages.set(['Could not save to local storage (quota exceeded?). Export your work as JSON.']);
+      this.notifyError('Could not save to local storage (quota exceeded?). Export your work as JSON.');
     }
   }
 
@@ -171,7 +180,7 @@ export class SmpLibraryStore {
     const result = SmpDiagramSerialization.parseImport(raw, { knownDefIds: SMP_KNOWN_DEF_IDS });
     if (result.errors.length || result.warnings.length || !result.diagrams.length) {
       this._canPersist = !1;
-      this.messages.set(['Stored data could not be fully read. Automatic saving is disabled to preserve the original data. Export your work as JSON.']);
+      this.notifyError('Stored data could not be fully read. Automatic saving is disabled to preserve the original data. Export your work as JSON.');
     }
     return result.diagrams;
   }
@@ -181,7 +190,7 @@ export class SmpLibraryStore {
       return this._storage()?.getItem(key) ?? null;
     } catch {
       this._canPersist = !1;
-      this.messages.set(['Could not read local storage. Automatic saving is disabled. Export your work as JSON.']);
+      this.notifyError('Could not read local storage. Automatic saving is disabled. Export your work as JSON.');
       return null;
     }
   }

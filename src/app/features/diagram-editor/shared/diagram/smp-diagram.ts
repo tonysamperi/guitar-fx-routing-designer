@@ -42,11 +42,15 @@ export class SmpDiagramOperations {
   }
 
   static addSplit(d: SmpDiagram, pathId: string, column: number, kind: SmpSplitKinds = SmpSplitKinds.Y): SmpDiagram {
-    if (!SmpDiagramOperations.findPath(d, pathId) || SmpDiagramOperations.findSplit(d, pathId) || column < 0 || column >= d.columns) {
+    if (!SmpDiagramOperations.findPath(d, pathId) || SmpDiagramOperations.findSplit(d, pathId) || column < 0 || column > d.columns) {
       return d;
     }
-    const target = SmpDiagramOperations.clamp(column, Math.min(1, d.columns - 1), d.columns - 1);
+    const target = SmpDiagramOperations.clamp(column, Math.min(1, d.columns), d.columns);
     return SmpDiagramOperations._mutate(d, (x) => {
+      if (target === x.columns) {
+        x.columns += 1;
+        x.paths.forEach((path) => lanes.forEach((lane) => path.lanes[lane].push(null)));
+      }
       x.splits.push({ column: target, id: SmpDiagramOperations.newId('sp'), kind, pathId });
     });
   }
@@ -490,8 +494,12 @@ export class SmpDiagramOperations {
           target.lanes[SmpLanes.A][column] = block;
         }
       });
-      if (!merge && branchIndex === 1) {
-        target.outputA = target.outputB;
+      if (!merge) {
+        const selectedIndex = branchIndex ?? 0;
+        const selectedOutput = [target.outputA, target.outputB][selectedIndex] ?? target.outputA;
+        const secondaryOutput = [target.outputB, target.outputA][selectedIndex] ?? target.outputB;
+        target.outputA = selectedOutput;
+        target.outputB = { ...secondaryOutput, id: SmpDiagramOperations.newId('out') };
       }
       x.splits = x.splits.filter((item) => item.pathId !== pathId);
       x.merges = x.merges.filter((item) => item.pathId !== pathId);
@@ -601,7 +609,7 @@ export class SmpDiagramOperations {
     const seenSplits = new Set<string>();
     draft.splits = draft.splits
       .filter((s) => pathIds.has(s.pathId) && !seenSplits.has(s.pathId) && !!seenSplits.add(s.pathId))
-      .map((s) => ({ ...s, column: SmpDiagramOperations.clamp(s.column, Math.min(1, draft.columns - 1), draft.columns - 1) }));
+      .map((s) => ({ ...s, column: SmpDiagramOperations.clamp(s.column, Math.min(1, draft.columns), draft.columns) }));
 
     const seenMerges = new Set<string>();
     draft.merges = draft.merges

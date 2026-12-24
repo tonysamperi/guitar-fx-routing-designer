@@ -93,7 +93,9 @@ export class SmpLayoutOperations {
 
       nodes.set(p.input.id, { x: inputX, y: trunkY });
       nodes.set(p.outputA.id, { x: outputX, y: merge ? trunkY : laneY[SmpLanes.A] });
-      nodes.set(p.outputB.id, { x: outputX, y: laneY[SmpLanes.B] });
+      if (split) {
+        nodes.set(p.outputB.id, { x: outputX, y: laneY[SmpLanes.B] });
+      }
       if (split) {
         nodes.set(split.id, { x: boundaryX(p.id, split.column), y: trunkY });
       }

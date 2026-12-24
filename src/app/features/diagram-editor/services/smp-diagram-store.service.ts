@@ -221,7 +221,7 @@ export class SmpDiagramStore {
     if (defId === 'fx:merge') {
       return !split || !!SmpDiagramOperations.findMerge(d, spot.pathId) || spot.column <= split.column || spot.column > d.columns;
     }
-    return !!split || spot.column >= d.columns;
+    return !!split || spot.column > d.columns;
   }
 
   /** Replaces the whole document and clears history/selection. */
@@ -352,7 +352,12 @@ export class SmpDiagramStore {
     const merge = SmpDiagramOperations.findMerge(d, pathId);
     const end = merge?.column ?? d.columns;
     const hasBlocks = [SmpLanes.A, SmpLanes.B].map((lane) => path.lanes[lane].slice(split.column, end).some(Boolean));
-    if (merge && hasBlocks.filter(Boolean).length <= 1) {
+    if (!hasBlocks.some(Boolean)) {
+      this.apply((current) => SmpDiagramOperations.removeSplit(current, pathId, 0));
+      this.clearSelection();
+      return;
+    }
+    if (hasBlocks.filter(Boolean).length <= 1) {
       this.apply((current) => SmpDiagramOperations.removeSplit(current, pathId, hasBlocks.findIndex(Boolean)));
       this.clearSelection();
       return;

@@ -61,16 +61,6 @@ export class SmpInspectorComponent {
     return r?.kind === SmpSelectionKinds.Path ? r.path : null;
   });
 
-  readonly pathHasMerge = computed(() => {
-    const p = this.path();
-    return !!p && this.store.hasMerge(p.id);
-  });
-
-  readonly pathHasSplit = computed(() => {
-    const p = this.path();
-    return !!p && this.store.hasSplit(p.id);
-  });
-
   readonly signalModes = [SmpSignalModes.Mono, SmpSignalModes.Stereo];
 
   readonly split = computed(() => {
@@ -88,22 +78,6 @@ export class SmpInspectorComponent {
   });
 
   readonly typeLabel = computed(() => blockTypeLabels[this.instanceDef()?.kind ?? SmpBlockKinds.Process] ?? 'Processing block');
-
-  addMerge(pathId: string): void {
-    this.store.apply((d) => SmpDiagramOperations.addMerge(d, pathId));
-    const merge = SmpDiagramOperations.findMerge(this.store.diagram(), pathId);
-    if (merge) {
-      this.store.select(SmpSelectionKinds.Merge, merge.id);
-    }
-  }
-
-  addSplit(pathId: string): void {
-    this.store.apply((d) => SmpDiagramOperations.addSplit(d, pathId, Math.min(2, d.columns - 2)));
-    const split = SmpDiagramOperations.findSplit(this.store.diagram(), pathId);
-    if (split) {
-      this.store.select(SmpSelectionKinds.Split, split.id);
-    }
-  }
 
   moveMerge(pathId: string, delta: number, current: number): void {
     this.store.apply((d) => SmpDiagramOperations.moveMerge(d, pathId, current + delta));
@@ -124,8 +98,7 @@ export class SmpInspectorComponent {
   }
 
   removeSplit(pathId: string): void {
-    this.store.apply((d) => SmpDiagramOperations.removeSplit(d, pathId));
-    this.store.clearSelection();
+    this.store.removeSplitFrom(pathId);
   }
 
   renamePath(pathId: string, ev: Event): void {

@@ -8,6 +8,7 @@ import { SmpBranchView } from '../../shared/diagram/smp-branch-view.class';
 import { SmpDiagramStore, SmpMenuItem, SmpPaletteTargetKinds } from '../../services/smp-diagram-store.service';
 import { SmpBlockCardComponent } from '../block-card/smp-block-card.component';
 import { SMP_GEOMETRY, SmpInsertMarker, SmpPoint, SmpLayoutOperations } from '../../shared/layout/smp-layout';
+import { SMP_APP_VERSION } from '../../../../shared/app/smp-app-version.const';
 
 interface BlockNode {
   block: SmpBlockInstance;
@@ -98,6 +99,10 @@ export class SmpCanvasViewComponent {
   });
 
   readonly geometry = SMP_GEOMETRY;
+
+  readonly version = SMP_APP_VERSION;
+
+  readonly helpOpen = signal(!1);
 
   readonly inserts = computed(() => (this.drag() ? [] : SmpLayoutOperations.computeInsertMarkers(this.store.diagram(), this.layout())));
 
@@ -195,8 +200,16 @@ export class SmpCanvasViewComponent {
     this.drag.set(null);
   }
 
+  closeHelp(): void {
+    this.helpOpen.set(!1);
+  }
+
   fit(): void {
     this.zoom.set(null);
+  }
+
+  openHelp(): void {
+    this.helpOpen.set(!0);
   }
 
   /** Left click on a (+): add a block right there. */
@@ -216,7 +229,7 @@ export class SmpCanvasViewComponent {
     const addBlock: SmpMenuItem = { label: 'Add', run: () => this.insertAt(m) };
     let branch: SmpMenuItem;
     if (!split) {
-      branch = { disabled: m.index >= d.columns, label: 'Split', run: () => this.store.addSplitTo(m.pathId, m.index) };
+      branch = { disabled: m.index > d.columns, label: 'Split', run: () => this.store.addSplitTo(m.pathId, m.index) };
     } else if (!merge) {
       branch = { disabled: m.index <= split.column, label: 'Merge', run: () => this.store.addMergeTo(m.pathId, m.index) };
     } else {

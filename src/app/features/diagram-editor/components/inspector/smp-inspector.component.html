@@ -39,14 +39,6 @@
 
     @if (isBlock()) {
       <label class="check"><input type="checkbox" [checked]="inst.block.bypassed" (change)="setBypassed($event)" /> Bypassed</label>
-      <div class="lbl">Move
-        <div class="row">
-          <button type="button" class="btn" title="Left" (click)="store.nudgeSelected(-1, 0)">←</button>
-          <button type="button" class="btn" title="Right" (click)="store.nudgeSelected(1, 0)">→</button>
-          <button type="button" class="btn" title="Up (previous lane)" (click)="store.nudgeSelected(0, -1)">↑</button>
-          <button type="button" class="btn" title="Down (next lane)" (click)="store.nudgeSelected(0, 1)">↓</button>
-        </div>
-      </div>
       <div class="row">
         <button type="button" class="btn" (click)="store.duplicateSelected()">Duplicate</button>
         <button type="button" class="btn danger" (click)="store.removeSelected()">Remove</button>
@@ -70,7 +62,7 @@
         <button type="button" class="btn" (click)="moveSplit(sp.pathId, 1, sp.column)">›</button>
       </div>
     </div>
-    <button type="button" class="btn danger" (click)="removeSplit(sp.pathId)">Remove split (and lane B)</button>
+    <button type="button" class="btn danger" (click)="removeSplit(sp.pathId)">Remove split</button>
   </section>
 } @else if (merge(); as mg) {
   <section class="stack">
@@ -90,19 +82,6 @@
     <label class="lbl">Path name
       <input class="field" type="text" [value]="p.name" (input)="renamePath(p.id, $event)" />
     </label>
-    <div class="lbl">Parallel lane (B)
-      <div class="row">
-        @if (pathHasSplit()) {
-          <span class="dim">Split on</span>
-        } @else {
-          <button type="button" class="btn" (click)="addSplit(p.id)">Add split</button>
-        }
-        @if (pathHasSplit() && !pathHasMerge()) {
-          <button type="button" class="btn" (click)="addMerge(p.id)">Add merge</button>
-        }
-      </div>
-      <p class="dim">Select the Y / MIX node on the canvas to edit it.</p>
-    </div>
     @if (store.diagram().paths.length > 1) {
       <button type="button" class="btn danger" (click)="removePath(p.id)">Remove path</button>
     }
