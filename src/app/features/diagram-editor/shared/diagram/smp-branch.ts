@@ -5,12 +5,38 @@ import { SmpBlockRegistry } from '../registry/smp-registry';
 export class SmpBranch {
   constructor(readonly items: readonly SmpItem[] = [], readonly output?: SmpBlockInstance) {}
 
+  at(index: number): SmpItem | undefined {
+    return this.items[index];
+  }
+
   get blocks(): readonly SmpBlockInstance[] {
     return this.items.filter((item): item is SmpBlockInstance => SmpBranch.isBlock(item));
   }
 
   get empty(): boolean {
     return this.items.length === 0;
+  }
+
+  insert(index: number, item: SmpItem): SmpBranch {
+    return new SmpBranch([...this.items.slice(0, index), item, ...this.items.slice(index)], this.output);
+  }
+
+  move(from: number, to: number): SmpBranch {
+    const item = this.at(from);
+    if (!item || from === to) {
+      return this;
+    }
+    const remaining = this.remove(from).items;
+    const index = Math.max(0, Math.min(to, remaining.length));
+    return new SmpBranch([...remaining.slice(0, index), item, ...remaining.slice(index)], this.output);
+  }
+
+  remove(index: number): SmpBranch {
+    return new SmpBranch([...this.items.slice(0, index), ...this.items.slice(index + 1)], this.output);
+  }
+
+  withOutput(output: SmpBlockInstance | undefined): SmpBranch {
+    return new SmpBranch(this.items, output);
   }
 
   markerBoundaries(): readonly { boundary: number; column: number }[] {

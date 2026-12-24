@@ -1,6 +1,7 @@
 import { SmpBlockInstance, SmpDiagram, SmpIoRoles, SmpLanes, SmpLaneSlots, SmpLocatedInstance, SmpMergeModel, SmpPathModel, SMP_SCHEMA_VERSION, SmpSelectionKinds, SmpSlotRef, SmpSplitKinds, SmpSplitModel } from './smp-types';
 import { SmpSlotRow } from './smp-slot-row.model';
 import { SmpInsertAt } from './smp-insert-at.model';
+import { SmpBranch } from './smp-branch';
 export * from './smp-slot-row.model';
 export * from './smp-insert-at.model';
 
@@ -179,6 +180,19 @@ export class SmpDiagramOperations {
     if (!path || at.index < 0 || at.index > d.columns) {
       return d;
     }
+    const branchRange = SmpDiagramOperations._branchRange(d, { column: Math.min(at.index, Math.max(0, d.columns - 1)), lane: at.lane, pathId: at.pathId });
+    if (branchRange && !at.shiftMerge && !at.shiftSplit && at.index < branchRange.end) {
+      const branch = new SmpBranch(path.lanes[branchRange.lane].slice(branchRange.start, branchRange.end).filter((item): item is SmpBlockInstance => !!item));
+      if (branch.items.length < branchRange.end - branchRange.start) {
+        const index = Math.max(0, Math.min(at.index - branchRange.start, branch.items.length));
+        return SmpDiagramOperations._mutate(d, (x) => {
+          const target = SmpDiagramOperations.findPath(x, at.pathId);
+          if (target) {
+            SmpDiagramOperations._writeBranch(target.lanes[branchRange.lane], branchRange, branch.insert(index, block).blocks);
+          }
+        });
+      }
+    }
     const shifted = (column: number | undefined, follows: boolean): number | undefined =>
       column === undefined ? undefined : column > at.index || (column === at.index && follows) ? column + 1 : column;
     const splitColumn = shifted(SmpDiagramOperations.findSplit(d, at.pathId)?.column, at.shiftSplit);
@@ -277,14 +291,31 @@ export class SmpDiagramOperations {
       return d;
     }
     return SmpDiagramOperations._mutate(d, (x) => {
-      const src = SmpDiagramOperations.findPath(x, from.pathId)?.lanes[from.lane];
-      const dst = SmpDiagramOperations.findPath(x, to.pathId)?.lanes[to.lane];
-      if (!src || !dst) {
+      const source = SmpDiagramOperations._branchRange(x, from);
+      const target = SmpDiagramOperations._branchRange(x, to);
+      if (!source || !target) {
         return;
       }
-      const displaced = dst[to.column];
-      dst[to.column] = src[from.column];
-      src[from.column] = displaced;
+      const sourcePath = SmpDiagramOperations.findPath(x, source.pathId);
+      const targetPath = SmpDiagramOperations.findPath(x, target.pathId);
+      if (!sourcePath || !targetPath) {
+        return;
+      }
+      const sourceBranch = new SmpBranch(sourcePath.lanes[source.lane].slice(source.start, source.end).filter((block): block is SmpBlockInstance => !!block));
+      const targetBranch = new SmpBranch(targetPath.lanes[target.lane].slice(target.start, target.end).filter((block): block is SmpBlockInstance => !!block));
+      const sourceIndex = sourceBranch.blocks.findIndex((block) => block.id === id);
+      if (sourceIndex < 0) {
+        return;
+      }
+      const moving = sourceBranch.blocks[sourceIndex];
+      const targetIndex = Math.max(0, Math.min(to.column - target.start, targetBranch.items.length));
+      const sameBranch = source.pathId === target.pathId && source.lane === target.lane && source.start === target.start && source.end === target.end;
+      const nextSource = sameBranch ? sourceBranch.move(sourceIndex, targetIndex) : sourceBranch.remove(sourceIndex);
+      const nextTarget = sameBranch ? nextSource : targetBranch.insert(targetIndex, moving);
+      SmpDiagramOperations._writeBranch(sourcePath.lanes[source.lane], source, nextSource.blocks);
+      if (!sameBranch) {
+        SmpDiagramOperations._writeBranch(targetPath.lanes[target.lane], target, nextTarget.blocks);
+      }
     });
   }
 
@@ -362,7 +393,19 @@ export class SmpDiagramOperations {
 
   static removeBlock(d: SmpDiagram, id: string): SmpDiagram {
     const loc = SmpDiagramOperations.locate(d, id);
-    return loc?.kind === SmpSelectionKinds.Block ? SmpDiagramOperations.clearSlot(d, loc.slot) : d;
+    if (loc?.kind !== SmpSelectionKinds.Block) {
+      return d;
+    }
+    return SmpDiagramOperations._mutate(d, (x) => {
+      const range = SmpDiagramOperations._branchRange(x, loc.slot);
+      const path = range && SmpDiagramOperations.findPath(x, range.pathId);
+      if (!range || !path) {
+        return;
+      }
+      const branch = new SmpBranch(path.lanes[range.lane].slice(range.start, range.end).filter((block): block is SmpBlockInstance => !!block));
+      const index = branch.blocks.findIndex((block) => block.id === id);
+      SmpDiagramOperations._writeBranch(path.lanes[range.lane], range, index < 0 ? branch.blocks : branch.remove(index).blocks);
+    });
   }
 
   /**
@@ -592,7 +635,7 @@ export class SmpDiagramOperations {
         const branchB = p.lanes[SmpLanes.B].slice(oldSplit, oldEnd).filter((block): block is SmpBlockInstance => !!block);
         const tail = merge ? p.lanes[SmpLanes.A].slice(oldEnd).filter((block): block is SmpBlockInstance => !!block) : [];
         const newSplit = Math.max(1, trunk.length);
-        const branchWidth = Math.max(branchA.length, branchB.length);
+        const branchWidth = merge ? Math.max(1, branchA.length, branchB.length) : Math.max(branchA.length, branchB.length);
         const newMerge = merge ? newSplit + branchWidth : undefined;
         p.lanes[SmpLanes.A].fill(null);
         p.lanes[SmpLanes.B].fill(null);
@@ -635,9 +678,33 @@ export class SmpDiagramOperations {
   }
 
   private static _compactRange(slots: SmpLaneSlots, start: number, end: number): void {
-    const blocks = slots.slice(start, end).filter((block): block is SmpBlockInstance => !!block);
+    const blocks = new SmpBranch(slots.slice(start, end).filter((block): block is SmpBlockInstance => !!block)).blocks;
     for (let column = start; column < end; column++) {
       slots[column] = blocks[column - start] ?? null;
+    }
+  }
+
+  private static _branchRange(d: SmpDiagram, ref: SmpSlotRef): { end: number; lane: SmpLanes; pathId: string; start: number } | null {
+    const split = SmpDiagramOperations.findSplit(d, ref.pathId);
+    const merge = SmpDiagramOperations.findMerge(d, ref.pathId);
+    if (!split) {
+      return ref.lane === SmpLanes.A ? { end: d.columns, lane: ref.lane, pathId: ref.pathId, start: 0 } : null;
+    }
+    if (ref.lane === SmpLanes.B) {
+      return { end: merge?.column ?? d.columns, lane: ref.lane, pathId: ref.pathId, start: split.column };
+    }
+    if (ref.column < split.column) {
+      return { end: split.column, lane: ref.lane, pathId: ref.pathId, start: 0 };
+    }
+    if (merge && ref.column >= merge.column) {
+      return { end: d.columns, lane: ref.lane, pathId: ref.pathId, start: merge.column };
+    }
+    return { end: merge?.column ?? d.columns, lane: ref.lane, pathId: ref.pathId, start: split.column };
+  }
+
+  private static _writeBranch(slots: SmpLaneSlots, range: { end: number; start: number }, blocks: readonly SmpBlockInstance[]): void {
+    for (let column = range.start; column < range.end; column++) {
+      slots[column] = blocks[column - range.start] ?? null;
     }
   }
 }

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { SmpIconRegistry } from '../../shared/registry/smp-icons';
+//
+import { SmpIconRegistry } from '../../shared/registry/smp-icon-registry.class';
 
 /** Vector icon drawn inside an <svg>: `<g smpIcon icon="amp" [size]="24" color="#fff" />`. */
 @Component({
