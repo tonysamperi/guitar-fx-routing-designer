@@ -1,4 +1,4 @@
-import { SmpItem } from './smp-item';
+import { SmpItem } from './smp-item.type';
 import { SmpBlockInstance } from './smp-block-instance.model';
 import { SmpBlockRegistry } from '../registry/smp-registry';
 

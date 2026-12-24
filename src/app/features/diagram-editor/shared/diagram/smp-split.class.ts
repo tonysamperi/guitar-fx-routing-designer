@@ -1,5 +1,5 @@
 import { SmpSplitKinds } from './smp-split-kinds.enum';
-import { SmpBranch } from './smp-branch';
+import { SmpBranch } from './smp-branch.class';
 
 export class SmpSplit {
   constructor(

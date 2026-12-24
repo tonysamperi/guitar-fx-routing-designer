@@ -91,7 +91,7 @@ export class SmpInspectorComponent {
 
   addMerge(pathId: string): void {
     this.store.apply((d) => SmpDiagramOperations.addMerge(d, pathId));
-    const merge = this.store.diagram().merges.find((m) => m.pathId === pathId);
+    const merge = SmpDiagramOperations.findMerge(this.store.diagram(), pathId);
     if (merge) {
       this.store.select(SmpSelectionKinds.Merge, merge.id);
     }
@@ -99,7 +99,7 @@ export class SmpInspectorComponent {
 
   addSplit(pathId: string): void {
     this.store.apply((d) => SmpDiagramOperations.addSplit(d, pathId, Math.min(2, d.columns - 2)));
-    const split = this.store.diagram().splits.find((s) => s.pathId === pathId);
+    const split = SmpDiagramOperations.findSplit(this.store.diagram(), pathId);
     if (split) {
       this.store.select(SmpSelectionKinds.Split, split.id);
     }

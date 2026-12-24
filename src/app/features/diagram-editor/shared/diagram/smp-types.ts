@@ -15,10 +15,10 @@ export * from './smp-located-block.model';
 export * from './smp-located-io.model';
 export * from './smp-located-instance.model';
 export * from './smp-connection.model';
-export * from './smp-item';
-export * from './smp-branch';
-export * from './smp-path';
-export * from './smp-split';
+export * from './smp-item.type';
+export * from './smp-branch.class';
+export * from './smp-path.class';
+export * from './smp-split.class';
 
 /**
  * Domain types of the signal-chain diagram.

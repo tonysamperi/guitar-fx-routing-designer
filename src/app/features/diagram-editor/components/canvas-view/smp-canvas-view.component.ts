@@ -4,7 +4,7 @@ import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotR
 import { SMP_SIGNAL_COLORS } from '../../shared/registry/smp-categories';
 import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
 import { SmpDom } from '../../shared/dom/smp-dom';
-import { SmpBranchView } from '../../shared/diagram/smp-branch-view';
+import { SmpBranchView } from '../../shared/diagram/smp-branch-view.class';
 import { SmpDiagramStore, SmpMenuItem, SmpPaletteTargetKinds } from '../../services/smp-diagram-store.service';
 import { SmpBlockCardComponent } from '../block-card/smp-block-card.component';
 import { SMP_GEOMETRY, SmpInsertMarker, SmpPoint, SmpLayoutOperations } from '../../shared/layout/smp-layout';
@@ -121,8 +121,14 @@ export class SmpCanvasViewComponent {
     const layout = this.layout();
     const at = (id: string): SmpPoint => layout.nodes.get(id) ?? { x: 0, y: 0 };
     return [
-      ...d.splits.map((s) => ({ ...at(s.id), glyph: splitGlyph[s.kind], id: s.id, kind: SmpSelectionKinds.Split, pathId: s.pathId })),
-      ...d.merges.map((m) => ({ ...at(m.id), glyph: 'MIX', id: m.id, kind: SmpSelectionKinds.Merge, pathId: m.pathId })),
+      ...d.paths.flatMap((path) => {
+        const split = SmpDiagramOperations.findSplit(d, path.id);
+        return split ? [{ ...at(split.id), glyph: splitGlyph[split.kind], id: split.id, kind: SmpSelectionKinds.Split, pathId: split.pathId }] : [];
+      }),
+      ...d.paths.flatMap((path) => {
+        const merge = SmpDiagramOperations.findMerge(d, path.id);
+        return merge ? [{ ...at(merge.id), glyph: 'MIX', id: merge.id, kind: SmpSelectionKinds.Merge, pathId: merge.pathId }] : [];
+      }),
     ];
   });
 

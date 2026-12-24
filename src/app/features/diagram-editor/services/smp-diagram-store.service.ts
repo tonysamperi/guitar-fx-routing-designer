@@ -81,11 +81,11 @@ export class SmpDiagramStore {
         return path ? { kind: SmpSelectionKinds.Path, path } : null;
       }
       case SmpSelectionKinds.Split: {
-        const split = d.splits.find((s) => s.id === sel.id);
+        const split = d.paths.flatMap((path) => [SmpDiagramOperations.findSplit(d, path.id)]).find((item) => item?.id === sel.id);
         return split ? { kind: SmpSelectionKinds.Split, split } : null;
       }
       case SmpSelectionKinds.Merge: {
-        const merge = d.merges.find((m) => m.id === sel.id);
+        const merge = d.paths.flatMap((path) => [SmpDiagramOperations.findMerge(d, path.id)]).find((item) => item?.id === sel.id);
         return merge ? { kind: SmpSelectionKinds.Merge, merge } : null;
       }
     }
@@ -119,7 +119,7 @@ export class SmpDiagramStore {
 
   addMergeTo(pathId: string, column?: number): void {
     this.apply((d) => SmpDiagramOperations.addMerge(d, pathId, column));
-    const merge = this.diagram().merges.find((m) => m.pathId === pathId);
+    const merge = SmpDiagramOperations.findMerge(this.diagram(), pathId);
     if (merge) {
       this.select(SmpSelectionKinds.Merge, merge.id);
     }
@@ -127,7 +127,7 @@ export class SmpDiagramStore {
 
   addSplitTo(pathId: string, column?: number): void {
     this.apply((d) => SmpDiagramOperations.addSplit(d, pathId, column ?? Math.min(2, d.columns - 2)));
-    const split = this.diagram().splits.find((s) => s.pathId === pathId);
+    const split = SmpDiagramOperations.findSplit(this.diagram(), pathId);
     if (split) {
       this.select(SmpSelectionKinds.Split, split.id);
     }
@@ -402,7 +402,7 @@ export class SmpDiagramStore {
     } else {
       const kind = splitKindByDef[defId] ?? SmpSplitKinds.Y;
       this.apply((d) => SmpDiagramOperations.addSplit(d, spot.pathId, spot.column, kind));
-      const split = this.diagram().splits.find((s) => s.pathId === spot.pathId);
+      const split = SmpDiagramOperations.findSplit(this.diagram(), spot.pathId);
       if (split) {
         this.select(SmpSelectionKinds.Split, split.id);
       }

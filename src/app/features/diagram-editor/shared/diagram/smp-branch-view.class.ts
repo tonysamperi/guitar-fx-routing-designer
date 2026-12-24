@@ -1,6 +1,6 @@
 import { SmpDiagramOperations } from './smp-diagram';
 import { SmpBlockInstance, SmpDiagram, SmpLanes } from './smp-types';
-import { SmpBranch } from './smp-branch';
+import { SmpBranch } from './smp-branch.class';
 
 export class SmpBranchView {
   constructor(

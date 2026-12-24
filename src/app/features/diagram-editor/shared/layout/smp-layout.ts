@@ -1,5 +1,5 @@
 import { SmpDiagramOperations } from '../diagram/smp-diagram';
-import { SmpBranchView } from '../diagram/smp-branch-view';
+import { SmpBranchView } from '../diagram/smp-branch-view.class';
 import { SmpConnection, SmpDiagram, SmpLanes, SmpSlotRef } from '../diagram/smp-types';
 import { SmpPoint } from './smp-point.model';
 import { SmpPathLayout } from './smp-path-layout.model';

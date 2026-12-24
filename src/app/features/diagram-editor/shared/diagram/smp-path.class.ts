@@ -1,8 +1,8 @@
 import { SmpDiagramOperations } from './smp-diagram';
 import { SmpBlockInstance, SmpDiagram, SmpLanes } from './smp-types';
-import { SmpItem } from './smp-item';
-import { SmpBranch } from './smp-branch';
-import { SmpSplit } from './smp-split';
+import { SmpItem } from './smp-item.type';
+import { SmpBranch } from './smp-branch.class';
+import { SmpSplit } from './smp-split.class';
 
 export class SmpPath {
   constructor(readonly id: string, readonly input: SmpBlockInstance, readonly main: SmpBranch, readonly name: string) {}

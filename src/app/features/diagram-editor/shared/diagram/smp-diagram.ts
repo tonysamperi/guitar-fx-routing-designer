@@ -1,7 +1,7 @@
 import { SmpBlockInstance, SmpDiagram, SmpIoRoles, SmpLanes, SmpLaneSlots, SmpLocatedInstance, SmpMergeModel, SmpPathModel, SMP_SCHEMA_VERSION, SmpSelectionKinds, SmpSlotRef, SmpSplitKinds, SmpSplitModel } from './smp-types';
 import { SmpSlotRow } from './smp-slot-row.model';
 import { SmpInsertAt } from './smp-insert-at.model';
-import { SmpBranch } from './smp-branch';
+import { SmpBranch } from './smp-branch.class';
 export * from './smp-slot-row.model';
 export * from './smp-insert-at.model';
 
