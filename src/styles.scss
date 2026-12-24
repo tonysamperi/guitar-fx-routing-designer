@@ -93,7 +93,16 @@ textarea.field { resize: vertical; }
 }
 .help-button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
 .help-button:hover { border-color: var(--accent); color: var(--accent); }
-.app-version { position: absolute; left: 50%; color: var(--dim); font-size: 11px; transform: translateX(-50%); }
+.app-version {
+  position: absolute; left: 50%; display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 11px; transform: translateX(-50%);
+  white-space: nowrap;
+}
+.creator-link {
+  display: inline-flex; align-items: center; gap: 4px; color: var(--dim); text-decoration: none;
+  &:hover { color: #ff4e45; }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+}
+.youtube-logo { width: 16px; height: 16px; }
 .help-dialog { width: min(380px, calc(100vw - 32px)); }
 .help-dialog .dlg-top { align-items: center; justify-content: space-between; }
 .help-dialog .dlg-title { margin: 0; font-size: 16px; white-space: nowrap; }

@@ -157,7 +157,16 @@
 </div>
 <div class="canvas-footer">
   <button type="button" class="help-button" aria-label="Help" title="Help" (click)="openHelp()">?</button>
-  <span class="app-version">v{{ version }}</span>
+  <span class="app-version">
+    v{{ version }}
+    <a class="creator-link" href="https://www.youtube.com/@gilmouring" target="_blank" rel="noopener noreferrer" aria-label="Created by Gilmouring on YouTube">
+      <svg class="youtube-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z" fill="currentColor" />
+        <path d="m9.6 15.5 5.8-3.5-5.8-3.5v7Z" fill="var(--panel)" />
+      </svg>
+      <span>created by Gilmouring</span>
+    </a>
+  </span>
   <div class="zoom" role="group" aria-label="Zoom">
     <button type="button" class="zb" title="Zoom out" aria-label="Zoom out" (click)="zoomBy(1 / 1.2)">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
