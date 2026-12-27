@@ -3,11 +3,11 @@ import { SmpPoint } from './smp-point.model';
 import { SmpPathLayout } from './smp-path-layout.model';
 
 export interface SmpDiagramLayout {
-  colX: (pathId: string, column: number) => number;
-  colsStart: number;
+  /** Boundary between column-1 and column along the flow axis. */
+  boundaryAt: (pathId: string, column: number) => number;
+  /** Centre of a column's slot along the flow axis. */
+  columnPos: (pathId: string, column: number) => number;
   height: number;
-  /** Boundary between column-1 and column. */
-  boundaryX: (pathId: string, column: number) => number;
   hitSlot: (x: number, y: number) => SmpSlotRef | null;
   /** Centers of every addressable node: blocks, I/O, split, merge. */
   nodes: ReadonlyMap<string, SmpPoint>;
