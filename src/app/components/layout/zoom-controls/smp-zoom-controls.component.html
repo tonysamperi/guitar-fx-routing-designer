@@ -1,0 +1,19 @@
+<button type="button" title="Zoom out" aria-label="Zoom out" (click)="zoomByRequested.emit(1 / 1.2)">−</button>
+<input
+  type="number"
+  min="25"
+  max="300"
+  step="any"
+  aria-label="Zoom percent"
+  title="Zoom %"
+  [value]="percent()"
+  (change)="zoomPercentChanged.emit($event)"
+/>
+<button type="button" title="Zoom in" aria-label="Zoom in" (click)="zoomByRequested.emit(1.2)">+</button>
+<button
+  type="button"
+  [class.smp-zoom-controls__fit--on]="zoom() === null"
+  title="Fit to width"
+  aria-label="Fit to width"
+  (click)="fitRequested.emit()"
+>◉</button>

@@ -1,13 +1,35 @@
 <div class="responsive-dialog-backdrop">
-  <button type="button" class="responsive-dialog-dismiss" aria-label="Close dialog" (click)="requestClose()"></button>
+  @if (modal()) {
+    <button type="button" class="responsive-dialog-dismiss" aria-label="Close dialog" (click)="requestClose()"></button>
+  }
   <section
+    #panel
     class="responsive-dialog-panel"
+    [class]="panelClass()"
+    [class.responsive-dialog-panel--dragging]="dragging()"
+    [class.responsive-dialog-panel--dragging-enabled]="dragEnabled()"
     role="dialog"
-    aria-modal="true"
+    [attr.aria-modal]="modal() ? 'true' : null"
     [attr.aria-label]="ariaLabel()"
+    [style.--sheet-drag-offset]="dragOffset() + 'px'"
     [style.--dialog-width]="dialogWidth()"
     tabindex="-1"
   >
+    @if (dragEnabled()) {
+      <button
+        type="button"
+        class="responsive-dialog-handle"
+        aria-label="Close inspector or drag to move it"
+        title="Drag to move or close"
+        (click)="onHandleClick($event)"
+        (pointercancel)="onPointerCancel($event)"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+      >
+        <span aria-hidden="true"></span>
+      </button>
+    }
     <ng-content />
   </section>
 </div>

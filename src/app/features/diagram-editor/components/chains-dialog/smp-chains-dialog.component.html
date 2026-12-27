@@ -2,12 +2,12 @@
   <div class="palette chains">
     <header class="dlg-top">
       <h2 class="dlg-title">My chains</h2>
-      <button type="button" class="btn ghost" aria-label="Close" (click)="lib.closeDialog()">✕</button>
+      <smp-button aria-label="Close chains" title="Close chains" [variant]="variants.Neutral" (click)="lib.closeDialog()">✕</smp-button>
     </header>
 
     <div class="dlg-tools">
       <input class="field" type="search" placeholder="Search chains…" [value]="query()" (input)="setQuery($event)" />
-      <button type="button" class="btn primary" (click)="lib.create()">+ New</button>
+      <smp-button [variant]="variants.Primary" (click)="lib.create()">+ New</smp-button>
     </div>
 
     <div class="grid chain-grid">
@@ -20,7 +20,7 @@
               <span class="dim tags">{{ d.tags.join(', ') }}</span>
             }
           </button>
-          <button type="button" class="btn ghost" title="Delete" aria-label="Delete" (click)="confirmRemove(d.id, d.name)">✕</button>
+          <smp-button [aria-label]="'Delete ' + (d.name || 'untitled chain')" title="Delete chain" [variant]="variants.Destructive" (click)="confirmRemove(d.id, d.name)">✕</smp-button>
         </div>
       } @empty {
         <p class="dim empty">No chain matches “{{ query() }}”.</p>
@@ -28,7 +28,7 @@
     </div>
 
     <footer class="chains-foot">
-      <button type="button" class="btn ghost" (click)="lib.resetPresets()">Restore example chains</button>
+      <smp-button [variant]="variants.Neutral" (click)="lib.resetPresets()">Restore example chains</smp-button>
     </footer>
   </div>
 </smp-responsive-dialog>

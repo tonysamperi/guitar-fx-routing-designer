@@ -233,7 +233,10 @@ src/
     │   ├── components/
     │   ├── services/
     │   └── shared/
-    ├── components/<component>/
+    ├── components/
+    │   ├── common/
+    │   ├── layout/
+    │   └── <component>/
     ├── directives/
     ├── guards/
     ├── pipes/

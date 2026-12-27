@@ -1,8 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { SmpBlockIconComponent } from '../block-icon/smp-block-icon.component';
 import { SMP_MAX_PATHS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
 import { SmpIoRoles, SmpSelectionKinds, SmpSignalModes, SmpSplitKinds } from '../../shared/diagram/smp-types';
-import { SMP_CATEGORY_META } from '../../shared/registry/smp-categories';
 import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
 import { SmpBlockKinds } from '../../shared/registry/smp-types';
 import { SmpDiagramStore } from '../../services/smp-diagram-store.service';
@@ -22,19 +20,45 @@ const blockTypeLabels: Partial<Record<SmpBlockKinds, string>> = {
 };
 
 @Component({
-  imports: [SmpBlockIconComponent],
   selector: 'smp-inspector',
+  styleUrl: './smp-inspector.component.scss',
   templateUrl: './smp-inspector.component.html',
 })
 export class SmpInspectorComponent {
+  readonly badge = computed(() => {
+    const kind = this.store.resolved()?.kind;
+    const def = this.instanceDef();
+    if (def) {
+      return def.label.charAt(0).toUpperCase();
+    }
+    const letters: Partial<Record<SmpSelectionKinds, string>> = {
+      [SmpSelectionKinds.Io]: 'I',
+      [SmpSelectionKinds.Merge]: 'M',
+      [SmpSelectionKinds.Path]: 'P',
+      [SmpSelectionKinds.Split]: 'S',
+    };
+    return kind ? letters[kind] ?? 'FX' : 'FX';
+  });
+
+  readonly caption = computed(() => {
+    const kind = this.store.resolved()?.kind;
+    if (this.instance()) {
+      return `PROCESSING BLOCK · ${this.typeLabel().toUpperCase()}`;
+    }
+    const captions: Partial<Record<SmpSelectionKinds, string>> = {
+      [SmpSelectionKinds.Io]: 'INPUT / OUTPUT NODE',
+      [SmpSelectionKinds.Merge]: 'LANE MERGE NODE',
+      [SmpSelectionKinds.Path]: 'PATH SETTINGS',
+      [SmpSelectionKinds.Split]: 'LANE SPLIT NODE',
+    };
+    return kind ? captions[kind] ?? 'CHAIN SETTINGS' : 'CHAIN SETTINGS';
+  });
+
+  readonly heading = computed(() => this.instanceDef()?.label.toUpperCase() ?? this.title().toUpperCase());
+
   readonly instance = computed(() => {
     const r = this.store.resolved();
     return r?.kind === SmpSelectionKinds.Block || r?.kind === SmpSelectionKinds.Io ? r : null;
-  });
-
-  readonly instanceColor = computed(() => {
-    const def = this.instanceDef();
-    return def ? SMP_CATEGORY_META[def.category].color : '#64748b';
   });
 
   readonly instanceDef = computed(() => {
@@ -126,17 +150,6 @@ export class SmpInspectorComponent {
     this._patch({ signal });
   }
 
-  splitKindLabel(kind: SmpSplitKinds): string {
-    const labels: Record<SmpSplitKinds, string> = {
-      [SmpSplitKinds.AB]: 'A/B',
-      [SmpSplitKinds.Crossover]: 'Crossover',
-      [SmpSplitKinds.Dynamic]: 'Dynamic',
-      [SmpSplitKinds.StereoY]: 'Stereo Y',
-      [SmpSplitKinds.Y]: 'Y',
-    };
-    return labels[kind];
-  }
-
   setSplitKind(pathId: string, ev: Event): void {
     const kind = this.splitKinds.find((k) => k === SmpDom.inputValue(ev));
     if (kind) {
@@ -154,6 +167,17 @@ export class SmpInspectorComponent {
 
   signalLabel(m: SmpSignalModes): string {
     return m === SmpSignalModes.Mono ? 'Mono' : 'Stereo';
+  }
+
+  splitKindLabel(kind: SmpSplitKinds): string {
+    const labels: Record<SmpSplitKinds, string> = {
+      [SmpSplitKinds.AB]: 'A/B',
+      [SmpSplitKinds.Crossover]: 'Crossover',
+      [SmpSplitKinds.Dynamic]: 'Dynamic',
+      [SmpSplitKinds.StereoY]: 'Stereo Y',
+      [SmpSplitKinds.Y]: 'Y',
+    };
+    return labels[kind];
   }
 
   private _patch(patch: Parameters<typeof SmpDiagramOperations.updateBlock>[2], coalesceKey?: string): void {

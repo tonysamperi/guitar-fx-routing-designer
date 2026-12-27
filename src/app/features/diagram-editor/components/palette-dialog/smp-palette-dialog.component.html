@@ -9,16 +9,17 @@
         [value]="query()"
         (input)="setQuery($event)"
       />
-      <button type="button" class="btn ghost" (click)="store.closePalette()" aria-label="Close">✕</button>
+      <smp-button aria-label="Close block palette" title="Close block palette" [variant]="variants.Neutral" (click)="store.closePalette()">✕</smp-button>
     </header>
 
     @if (categories().length > 1) {
       <div class="chips">
-        <button type="button" class="chip" [class.on]="category() === null" (click)="setCategory(null)">All</button>
+        <button type="button" class="chip" [attr.aria-pressed]="category() === null" [class.on]="category() === null" (click)="setCategory(null)">All</button>
         @for (c of categories(); track c) {
           <button
             type="button"
             class="chip"
+            [attr.aria-pressed]="category() === c"
             [class.on]="category() === c"
             [style.--c]="meta[c].color"
             (click)="setCategory(c)"

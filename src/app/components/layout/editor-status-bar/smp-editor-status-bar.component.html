@@ -1,0 +1,23 @@
+<smp-footer>
+  <button type="button" class="smp-editor-status-bar__help" aria-label="Help" title="Help" smpFooterStart (click)="helpRequested.emit()">?</button>
+  <div class="smp-editor-status-bar__cell smp-editor-status-bar__editing" smpFooterStart>
+    <span class="smp-editor-status-bar__dot" aria-hidden="true"></span>
+    <span>Editing</span>
+  </div>
+  <button type="button" class="smp-editor-status-bar__count" aria-label="Open changelog" title="Open changelog" smpFooterStart (click)="changelogRequested.emit()">v{{ version() }}</button>
+  <div class="smp-editor-status-bar__creator-cell" smpFooterEnd>
+    <a
+      class="smp-editor-status-bar__creator"
+      href="https://www.youtube.com/@gilmouring"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Created by Gilmouring on YouTube"
+    >
+      <span>Gilmouring</span>
+      <svg class="smp-editor-status-bar__youtube" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z" fill="currentColor" />
+        <path d="m9.6 15.5 5.8-3.5-5.8-3.5v7Z" fill="var(--panel)" />
+      </svg>
+    </a>
+  </div>
+</smp-footer>

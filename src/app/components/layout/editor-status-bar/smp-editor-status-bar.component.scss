@@ -1,0 +1,116 @@
+:host {
+  grid-area: footer;
+  display: block;
+  min-width: 0;
+}
+
+.smp-editor-status-bar__help,
+.smp-editor-status-bar__count,
+.smp-editor-status-bar__cell {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-right: 2px solid var(--line);
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.smp-editor-status-bar__help {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  font: inherit;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.smp-editor-status-bar__help:hover {
+  background: var(--text);
+  color: var(--color-primary, #FDE152);
+}
+
+.smp-editor-status-bar__editing {
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.smp-editor-status-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex: none;
+}
+
+.smp-editor-status-bar__count {
+  border: 0;
+  background: var(--color-primary, #FDE152);
+  cursor: pointer;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.smp-editor-status-bar__count:hover {
+  background: var(--text);
+  color: var(--color-primary, #FDE152);
+}
+
+.smp-editor-status-bar__creator-cell {
+  padding: 0 10px;
+}
+
+.smp-editor-status-bar__creator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 11px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.smp-editor-status-bar__creator:hover {
+  background: var(--text);
+  color: var(--color-primary, #FDE152);
+  box-shadow: 3px 3px 0 var(--danger);
+}
+
+.smp-editor-status-bar__creator:hover .smp-editor-status-bar__youtube {
+  color: var(--color-primary, #FDE152);
+}
+
+.smp-editor-status-bar__youtube {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--danger);
+  transition: color 0.15s;
+}
+
+@media (max-width: 600px) {
+  .smp-editor-status-bar__editing {
+    display: none;
+  }
+
+  .smp-editor-status-bar__help,
+  .smp-editor-status-bar__count,
+  .smp-editor-status-bar__cell {
+    padding: 0 10px;
+  }
+}

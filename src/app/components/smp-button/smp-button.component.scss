@@ -1,0 +1,67 @@
+:host {
+  display: inline-flex;
+}
+
+.smp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 2px solid var(--color-base-content, #1A120C);
+  border-radius: var(--radius-field, 2px);
+  color: var(--color-base-content, #1A120C);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.smp-button:focus-visible {
+  outline: 2px solid var(--color-accent, #2340FF);
+  outline-offset: 2px;
+}
+
+.smp-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.smp-button--primary {
+  background: var(--color-primary, #FDE152);
+}
+
+.smp-button--primary:hover:not(:disabled) {
+  background: #F6D82D;
+}
+
+.smp-button--secondary {
+  border-color: var(--color-secondary, #2B1A12);
+  background: var(--color-secondary, #2B1A12);
+  color: var(--color-secondary-content, #F4F1EA);
+}
+
+.smp-button--neutral {
+  background: var(--color-base-200, #E8E4DB);
+}
+
+.smp-button--neutral:hover:not(:disabled) {
+  background: var(--color-base-300, #DCD7CC);
+}
+
+.smp-button--destructive {
+  border-color: var(--color-warning, #E0523C);
+  background: color-mix(in srgb, var(--color-warning, #E0523C) 14%, var(--color-base-100, #F4F1EA));
+}
+
+.smp-button--destructive:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-warning, #E0523C) 24%, var(--color-base-100, #F4F1EA));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smp-button {
+    transition: none;
+  }
+}

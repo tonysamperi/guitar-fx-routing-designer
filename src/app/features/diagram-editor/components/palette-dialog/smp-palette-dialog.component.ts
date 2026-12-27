@@ -1,4 +1,6 @@
 import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { SmpButtonComponent } from '../../../../components/smp-button/smp-button.component';
+import { SmpButtonVariants } from '../../../../components/smp-button/smp-button-variants.enum';
 import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SmpBlockIconComponent } from '../block-icon/smp-block-icon.component';
 import { SMP_CATEGORY_META } from '../../shared/registry/smp-categories';
@@ -10,7 +12,7 @@ import { SmpDom } from '../../shared/dom/smp-dom';
 /** Quick-insert palette: search, category filter, keyboard navigation (arrows + Enter, Esc closes). */
 @Component({
   host: { '(document:keydown)': 'onKey($event)' },
-  imports: [SmpBlockIconComponent, SmpResponsiveDialogComponent],
+  imports: [SmpBlockIconComponent, SmpButtonComponent, SmpResponsiveDialogComponent],
   selector: 'smp-palette-dialog',
   templateUrl: './smp-palette-dialog.component.html',
 })
@@ -43,6 +45,8 @@ export class SmpPaletteDialogComponent {
     const kind = this.kind();
     return kind === SmpBlockKinds.Input ? 'Input' : kind === SmpBlockKinds.Output ? 'Output' : 'Block';
   });
+
+  readonly variants = SmpButtonVariants;
 
   private readonly _input = viewChild.required<ElementRef<HTMLInputElement>>('search');
 

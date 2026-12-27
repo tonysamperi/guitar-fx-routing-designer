@@ -1,0 +1,77 @@
+:host {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  z-index: 5;
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--color-primary, #FDE152);
+  background: #0E0C0A;
+}
+
+button,
+input {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary, #FDE152);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-right: 2px solid var(--color-primary, #FDE152);
+  font-size: 16px;
+}
+
+button:last-child {
+  border-right: 0;
+}
+
+button:hover,
+.smp-zoom-controls__fit--on {
+  background: var(--color-primary, #FDE152);
+  color: var(--text);
+}
+
+input {
+  width: 64px;
+  padding: 0 10px;
+  border-right: 2px solid var(--color-primary, #FDE152);
+  font-size: 12px;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+input:focus {
+  outline: none;
+  background: var(--color-primary, #FDE152);
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  :host {
+    bottom: 12px;
+    right: 12px;
+  }
+
+  button {
+    width: 30px;
+    height: 30px;
+  }
+
+  input {
+    width: 52px;
+    padding: 0 6px;
+  }
+}

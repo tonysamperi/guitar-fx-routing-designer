@@ -1,33 +1,46 @@
 <div class="app">
-  <header class="topbar">
-    <div class="brand"><img class="brand-logo" src="smp-logo.png" alt="" width="34" height="34" /> Guitar FX Routing Designer</div>
-    <button type="button" class="current" title="Chain settings" (click)="store.openMeta()">{{ store.diagram().name }}</button>
-    <button type="button" class="menu-toggle" aria-label="Open menu" title="Open menu" (click)="openMenu($event)">☰</button>
-    <nav class="row">
-      <button type="button" class="btn" [disabled]="store.diagram().paths.length >= maxPaths" (click)="addPath()">+ Path</button>
-      <span class="sep"></span>
-      <button type="button" class="btn" (click)="lib.create()">New</button>
-      <button type="button" class="btn" (click)="lib.openDialog()">My chains</button>
-      <label class="btn" tabindex="0">
-        Import
-        <input type="file" accept=".json,application/json" multiple hidden (change)="onFile($event)" />
-      </label>
-      <button type="button" class="btn primary" aria-haspopup="menu" (click)="openExportMenu($event)">Export ▾</button>
-    </nav>
-  </header>
+  <smp-editor-header
+    [chainName]="store.diagram().name"
+    [maxPathsReached]="store.diagram().paths.length >= maxPaths"
+    [transparentExport]="background() === 'transparent'"
+    (addPathRequested)="addPath()"
+    (chainSettingsRequested)="store.openMeta()"
+    (chainsRequested)="lib.openDialog()"
+    (createRequested)="lib.create()"
+    (exportActionRequested)="runExportAction($event)"
+    (exportMenuRequested)="openExportMenu($event)"
+    (fileSelected)="onFile($event)"
+    (mobileMenuOpenChanged)="mobileMenuOpen.set($event)"
+  />
 
   <main class="stage">
-    <smp-canvas-view />
-    <div class="history-bar" role="group" aria-label="History">
-      <button type="button" class="btn" [disabled]="!store.canUndo()" (click)="store.undo()" title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
-      <button type="button" class="btn" [disabled]="!store.canRedo()" (click)="store.redo()" title="Redo (Ctrl/Cmd+Shift+Z)">↷ Redo</button>
-    </div>
+    <smp-canvas-view #canvas />
+    <smp-editor-toolbar
+      [canRedo]="store.canRedo()"
+      [canUndo]="store.canUndo()"
+      [vertical]="store.viewMode() === viewModes.Vertical"
+      (redoRequested)="store.redo()"
+      (undoRequested)="store.undo()"
+      (viewToggleRequested)="store.toggleViewMode()"
+    />
+    <smp-zoom-controls
+      [percent]="canvas.percent()"
+      [zoom]="canvas.zoom()"
+      (fitRequested)="canvas.fit()"
+      (zoomByRequested)="canvas.zoomBy($event)"
+      (zoomPercentChanged)="canvas.setPercent($event)"
+    />
   </main>
+  <smp-editor-status-bar [version]="canvas.version" (changelogRequested)="changelogOpen.set(!0)" (helpRequested)="canvas.openHelp()" />
 </div>
 
-@if (store.resolved() || store.metaOpen()) {
-  <smp-responsive-dialog ariaLabel="Inspector" dialogWidth="300px" (closeRequested)="store.closeInspector()">
-    <smp-inspector class="inspector-content" />
+@if (changelogOpen()) {
+  <smp-changelog-dialog (closeRequested)="changelogOpen.set(!1)" />
+}
+
+@if (store.inspectorOpen()) {
+  <smp-responsive-dialog ariaLabel="Inspector" dialogWidth="420px" [dragEnabled]="!0" [modal]="!1" panelClass="inspector-dialog" (closeRequested)="store.closeInspector()">
+    <smp-inspector />
   </smp-responsive-dialog>
 }
 

@@ -1,0 +1,20 @@
+<div class="smp-header__brand">
+  @if (glyphTop() || glyphBottom()) {
+    <div class="smp-header__glyph" aria-hidden="true">
+      <span class="smp-header__glyph-line">{{ glyphTop() }}</span>
+      <span class="smp-header__glyph-line">{{ glyphBottom() }}</span>
+    </div>
+  }
+  <div class="smp-header__brand-copy">
+    <span class="smp-header__title">{{ title() }}</span>
+    @if (subtitle()) {
+      <span class="smp-header__subtitle">{{ subtitle() }}</span>
+    }
+  </div>
+</div>
+<div class="smp-header__center">
+  <ng-content select="[smpHeaderCenter]" />
+</div>
+<div class="smp-header__actions">
+  <ng-content select="[smpHeaderActions]" />
+</div>

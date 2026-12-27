@@ -1,0 +1,110 @@
+<nav class="smp-header-menu__desktop" aria-label="Primary">
+  @for (item of items(); track item.id) {
+    <button
+      type="button"
+      class="smp-header-menu__action"
+      [class.smp-header-menu__action--ghost]="item.tone === 'ghost'"
+      [class.smp-header-menu__action--primary]="item.tone === 'primary'"
+      [attr.aria-label]="item.ariaLabel ?? null"
+      [disabled]="item.disabled ?? !1"
+      (click)="selectItem($event, item)"
+    >
+      @if (item.icon) {
+        <span class="smp-header-menu__icon" aria-hidden="true">{{ item.icon }}</span>
+      }
+      <span>{{ item.label }}</span>
+      @if (item.children?.length) {
+        <span aria-hidden="true">▾</span>
+      }
+    </button>
+  }
+</nav>
+
+<button
+  #trigger
+  type="button"
+  class="smp-header-menu__burger"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="menuPanelId"
+  [attr.aria-label]="open() ? closeLabel() : openLabel()"
+  (click)="toggle()"
+>
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+
+@if (open()) {
+  <button type="button" tabindex="-1" class="smp-header-menu__backdrop" [attr.aria-label]="closeLabel()" (click)="close()"></button>
+  <section #menuPanel [id]="menuPanelId" class="smp-header-menu__drawer" aria-label="Editor menu">
+    <div class="smp-header-menu__drawer-head">
+      <span class="smp-header-menu__drawer-title">Menu</span>
+      <button type="button" class="smp-header-menu__drawer-close" [attr.aria-label]="closeLabel()" (click)="close()">✕</button>
+    </div>
+    <ul class="smp-header-menu__drawer-items menu menu-vertical" aria-label="Editor actions">
+      @for (item of items(); track item.id) {
+        <li>
+          @if (item.children?.length) {
+            <button
+              type="button"
+              class="smp-header-menu__drawer-item smp-header-menu__drawer-item--group menu-dropdown-toggle"
+              [class.menu-dropdown-show]="expandedItemId() === item.id"
+              [class.menu-disabled]="item.disabled ?? !1"
+              [disabled]="item.disabled ?? !1"
+              [attr.aria-controls]="submenuId(item)"
+              [attr.aria-expanded]="expandedItemId() === item.id"
+              (click)="toggleGroup(item)"
+            >
+              @if (item.icon) {
+                <span class="smp-header-menu__icon" aria-hidden="true">{{ item.icon }}</span>
+              }
+              <span>{{ item.label }}</span>
+            </button>
+            <ul
+              [id]="submenuId(item)"
+              class="menu-dropdown"
+              [class.menu-dropdown-show]="expandedItemId() === item.id"
+              [hidden]="expandedItemId() !== item.id"
+            >
+              @for (child of item.children; track child.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="smp-header-menu__drawer-item smp-header-menu__drawer-item--child"
+                    [class.smp-header-menu__drawer-item--checked]="child.checked ?? !1"
+                    [class.menu-disabled]="child.disabled ?? !1"
+                    [disabled]="child.disabled ?? !1"
+                    [attr.aria-pressed]="child.checked ?? null"
+                    (click)="selectItem($event, child)"
+                  >
+                    @if (child.icon) {
+                      <span class="smp-header-menu__icon" aria-hidden="true">{{ child.icon }}</span>
+                    }
+                    <span>{{ child.label }}</span>
+                    @if (child.checked) {
+                      <span class="smp-header-menu__check" aria-hidden="true">✓</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <button
+              type="button"
+              class="smp-header-menu__drawer-item"
+              [class.smp-header-menu__drawer-item--primary]="item.tone === 'primary'"
+              [class.menu-disabled]="item.disabled ?? !1"
+              [disabled]="item.disabled ?? !1"
+              (click)="selectItem($event, item)"
+            >
+              @if (item.icon) {
+                <span class="smp-header-menu__icon" aria-hidden="true">{{ item.icon }}</span>
+              }
+              <span>{{ item.label }}</span>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

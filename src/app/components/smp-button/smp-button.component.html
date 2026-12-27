@@ -1,0 +1,17 @@
+<button
+  class="smp-button"
+  [class.smp-button--destructive]="variant() === variants.Destructive"
+  [class.smp-button--neutral]="variant() === variants.Neutral"
+  [class.smp-button--primary]="variant() === variants.Primary"
+  [class.smp-button--secondary]="variant() === variants.Secondary"
+  [disabled]="disabled()"
+  [attr.aria-describedby]="ariaDescribedby()"
+  [attr.aria-haspopup]="ariaHaspopup()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-pressed]="ariaPressed()"
+  [attr.title]="title()"
+  [type]="type()"
+>
+  <ng-content />
+</button>

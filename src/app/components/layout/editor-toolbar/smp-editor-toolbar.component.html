@@ -1,0 +1,18 @@
+<button type="button" class="smp-editor-toolbar__button" title="Undo (Ctrl/Cmd+Z)" [disabled]="!canUndo()" (click)="undoRequested.emit()">
+  <span class="smp-editor-toolbar__icon" aria-hidden="true">↶</span>
+  <span>UNDO</span>
+</button>
+<button type="button" class="smp-editor-toolbar__button" title="Redo (Ctrl/Cmd+Shift+Z)" [disabled]="!canRedo()" (click)="redoRequested.emit()">
+  <span class="smp-editor-toolbar__icon" aria-hidden="true">↷</span>
+  <span>REDO</span>
+</button>
+<button
+  type="button"
+  class="smp-editor-toolbar__button smp-editor-toolbar__button--view"
+  [attr.aria-label]="vertical() ? 'Switch to horizontal view' : 'Switch to vertical view'"
+  [attr.title]="vertical() ? 'Switch to horizontal view' : 'Switch to vertical view'"
+  (click)="viewToggleRequested.emit()"
+>
+  <span class="smp-editor-toolbar__icon" aria-hidden="true">{{ vertical() ? '↔' : '↕' }}</span>
+  <span>{{ vertical() ? 'HORIZONTAL' : 'VERTICAL' }}</span>
+</button>

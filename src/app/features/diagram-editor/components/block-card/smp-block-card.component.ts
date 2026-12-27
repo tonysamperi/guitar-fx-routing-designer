@@ -6,8 +6,6 @@ import { SmpBlockKinds } from '../../shared/registry/smp-types';
 import { SmpBlockIconComponent } from '../block-icon/smp-block-icon.component';
 import { SMP_GEOMETRY } from '../../shared/layout/smp-layout';
 
-const font = 'Inter, system-ui, -apple-system, Segoe UI, sans-serif';
-
 /** One node: a processing tile or a circular I/O node, centred on (x, y). Presentation attributes only (export-safe). */
 @Component({
   host: {
@@ -22,11 +20,16 @@ const font = 'Inter, system-ui, -apple-system, Segoe UI, sans-serif';
 export class SmpBlockCardComponent {
   readonly block = input.required<SmpBlockInstance>();
 
+  readonly categoryLabel = computed(() => {
+    const meta = SMP_CATEGORY_META[this.def().category];
+    return (meta.abbr ?? meta.label).toUpperCase().slice(0, 4);
+  });
+
   readonly color = computed(() => SMP_CATEGORY_META[this.def().category].color);
 
   readonly def = computed(() => SmpBlockRegistry.findDef(this.block().defId));
 
-  readonly font = font;
+  readonly displayFont = "'Archivo Black', sans-serif";
 
   readonly geometry = SMP_GEOMETRY;
 
@@ -40,17 +43,14 @@ export class SmpBlockCardComponent {
 
   readonly isStereo = computed(() => this.block().signal === SmpSignalModes.Stereo);
 
+  readonly monoFont = "'JetBrains Mono', monospace";
+
   readonly opacity = computed(() => (this.ghost() ? 0.85 : this.block().bypassed ? 0.4 : null));
 
   readonly selected = input(!1);
 
   readonly signalColor = computed(() => SMP_SIGNAL_COLORS[this.block().signal]);
 
-  readonly subLabel = computed(() => {
-    const label = this.block().label.trim();
-    const defLabel = this.def().label;
-    return label && label !== defLabel ? defLabel : '';
-  });
 
   readonly title = computed(() => this.short(this.block().label.trim() || this.def().label, 13));
 

@@ -4,9 +4,9 @@
     <p class="dim">Choose the branch to keep. The other branch is removed.</p>
     <div class="row">
       @for (label of store.splitRemoval()?.branchLabels ?? []; track $index) {
-        <button type="button" class="btn" (click)="choose($index)">{{ label }}</button>
+        <smp-button [variant]="variants.Primary" (click)="choose($index)">{{ label }}</smp-button>
       }
-      <button type="button" class="btn ghost" (click)="cancel()">Cancel</button>
+      <smp-button [variant]="variants.Neutral" (click)="cancel()">Cancel</smp-button>
     </div>
   </section>
 </smp-responsive-dialog>
