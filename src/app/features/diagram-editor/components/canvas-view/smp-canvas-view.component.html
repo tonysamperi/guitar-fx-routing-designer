@@ -164,7 +164,7 @@
     <section class="palette help-dialog">
       <header class="dlg-top">
         <h2 class="dlg-title">Diagram help</h2>
-        <smp-button aria-label="Close diagram help" title="Close diagram help" [variant]="variants.Neutral" (click)="closeHelp()">✕</smp-button>
+        <smp-close-button aria-label="Close diagram help" title="Close diagram help" (closeRequested)="closeHelp()" />
       </header>
       <dl class="help-list">
         <div class="help-row"><dt>Switch view</dt><dd>Use the blue button beside Undo / Redo</dd></div>

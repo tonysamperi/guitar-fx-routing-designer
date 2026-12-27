@@ -1,6 +1,5 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
-import { SmpButtonComponent } from '../../../../components/smp-button/smp-button.component';
-import { SmpButtonVariants } from '../../../../components/smp-button/smp-button-variants.enum';
+import { SmpCloseButtonComponent } from '../../../../components/smp-close-button/smp-close-button.component';
 import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SMP_MAX_PATHS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
 import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../../shared/diagram/smp-types';
@@ -64,7 +63,7 @@ const splitGlyph: Record<SmpSplitKinds, string> = {
 /** SVG renderer of the diagram: grid of lanes, wires, nodes, drag & drop. All geometry comes from `computeLayout`. */
 @Component({
   host: { class: 'canvas-host' },
-  imports: [SmpBlockCardComponent, SmpButtonComponent, SmpResponsiveDialogComponent],
+  imports: [SmpBlockCardComponent, SmpCloseButtonComponent, SmpResponsiveDialogComponent],
   selector: 'smp-canvas-view',
   styleUrl: './smp-canvas-view.component.scss',
   templateUrl: './smp-canvas-view.component.html',
@@ -158,8 +157,6 @@ export class SmpCanvasViewComponent {
   readonly store = inject(SmpDiagramStore);
 
   readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
-
-  readonly variants = SmpButtonVariants;
 
   readonly version = SMP_APP_VERSION;
 

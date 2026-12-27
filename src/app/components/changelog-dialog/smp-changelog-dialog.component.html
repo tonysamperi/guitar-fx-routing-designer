@@ -5,7 +5,7 @@
       <h2 class="changelog-title">Changelog</h2>
       <p class="changelog-subtitle">What's new in v{{ version }}</p>
     </div>
-    <smp-button aria-label="Close changelog" title="Close changelog" [variant]="variants.Neutral" (click)="closeRequested.emit()">✕</smp-button>
+    <smp-close-button aria-label="Close changelog" title="Close changelog" (closeRequested)="closeRequested.emit()" />
   </header>
 
   <div class="changelog-content">

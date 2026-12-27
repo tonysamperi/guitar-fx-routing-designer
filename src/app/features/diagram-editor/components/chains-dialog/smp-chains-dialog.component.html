@@ -2,7 +2,7 @@
   <div class="palette chains">
     <header class="dlg-top">
       <h2 class="dlg-title">My chains</h2>
-      <smp-button aria-label="Close chains" title="Close chains" [variant]="variants.Neutral" (click)="lib.closeDialog()">✕</smp-button>
+      <smp-close-button aria-label="Close chains" title="Close chains" (closeRequested)="lib.closeDialog()" />
     </header>
 
     <div class="dlg-tools">

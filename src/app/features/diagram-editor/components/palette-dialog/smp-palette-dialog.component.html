@@ -9,7 +9,7 @@
         [value]="query()"
         (input)="setQuery($event)"
       />
-      <smp-button aria-label="Close block palette" title="Close block palette" [variant]="variants.Neutral" (click)="store.closePalette()">✕</smp-button>
+      <smp-close-button aria-label="Close block palette" title="Close block palette" (closeRequested)="store.closePalette()" />
     </header>
 
     @if (categories().length > 1) {

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { SmpCloseButtonComponent } from '../../../../components/smp-close-button/smp-close-button.component';
 import { SmpButtonComponent } from '../../../../components/smp-button/smp-button.component';
 import { SmpButtonVariants } from '../../../../components/smp-button/smp-button-variants.enum';
 import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
@@ -7,7 +8,7 @@ import { SmpDom } from '../../shared/dom/smp-dom';
 
 /** "My chains": every saved diagram, searchable. Opening one replaces the edited chain. */
 @Component({
-  imports: [SmpButtonComponent, SmpResponsiveDialogComponent],
+  imports: [SmpCloseButtonComponent, SmpButtonComponent, SmpResponsiveDialogComponent],
   selector: 'smp-chains-dialog',
   templateUrl: './smp-chains-dialog.component.html',
 })
