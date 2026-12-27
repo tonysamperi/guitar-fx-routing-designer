@@ -12,7 +12,7 @@ export class SmpGraphicExport {
   // PUBLIC STATIC METHODS
   // ───────────────────────────────
 
-  /** Standalone SVG of the canvas: UI-only nodes (`data-ui`) removed, optional dark background, uniform padding. */
+  /** Standalone SVG of the canvas: UI-only nodes removed, inline SVG colours preserved, optional dotted background and uniform padding. */
   static buildSvgExport(svg: SVGSVGElement, background: SmpExportBackgrounds, padding = defaultPadding): SmpSvgExport {
     const clone = svg.cloneNode(!0);
     if (!(clone instanceof SVGSVGElement)) {
@@ -34,6 +34,7 @@ export class SmpGraphicExport {
         bg.setAttribute('y', String(-padding));
         bg.setAttribute('width', String(totalW));
         bg.setAttribute('height', String(totalH));
+        this._applyDotGrid(clone, bg);
       }
     }
 
@@ -95,5 +96,35 @@ export class SmpGraphicExport {
       };
       img.src = url;
     });
+  }
+
+  // ───────────────────────────────
+  // 🟥 PRIVATE STATIC METHODS
+  // ───────────────────────────────
+
+  /** Recreates the screen's fixed dot grid inside the exported SVG, where CSS backgrounds are unavailable. */
+  private static _applyDotGrid(svg: SVGSVGElement, bg: Element): void {
+    const ns = 'http://www.w3.org/2000/svg';
+    const doc = svg.ownerDocument;
+    const defs = doc.createElementNS(ns, 'defs');
+    const pattern = doc.createElementNS(ns, 'pattern');
+    const tile = doc.createElementNS(ns, 'rect');
+    const dot = doc.createElementNS(ns, 'circle');
+
+    pattern.setAttribute('height', '16');
+    pattern.setAttribute('id', 'canvas-dot-grid');
+    pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+    pattern.setAttribute('width', '16');
+    tile.setAttribute('fill', '#0e1014');
+    tile.setAttribute('height', '16');
+    tile.setAttribute('width', '16');
+    dot.setAttribute('cx', '1');
+    dot.setAttribute('cy', '1');
+    dot.setAttribute('fill', '#303742');
+    dot.setAttribute('r', '1.2');
+    pattern.append(tile, dot);
+    defs.append(pattern);
+    svg.insertBefore(defs, svg.firstChild);
+    bg.setAttribute('fill', 'url(#canvas-dot-grid)');
   }
 }

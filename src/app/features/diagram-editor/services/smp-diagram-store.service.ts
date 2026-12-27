@@ -3,6 +3,7 @@ import { SmpSignalConnections } from '../shared/diagram/smp-connections';
 import { SmpDiagramOperations } from '../shared/diagram/smp-diagram';
 import { SmpDiagramValidation } from '../shared/diagram/smp-validation';
 import { SmpDiagram, SmpLanes, SmpSelection, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../shared/diagram/smp-types';
+import { SmpViewModes } from '../shared/layout/smp-view-modes.enum';
 import { SmpDiagramPresets } from '../shared/presets/smp-presets';
 import { SMP_KNOWN_DEF_IDS, SmpBlockRegistry } from '../shared/registry/smp-registry';
 import { SmpPaletteTargetKinds } from '../shared/state/smp-palette-target-kinds.enum';
@@ -57,6 +58,8 @@ export class SmpDiagramStore {
 
   readonly diagram = computed(() => this._history().present);
 
+  readonly inspectorOpen = computed(() => !this._inspectorSuppressed() && (this.resolved() !== null || this.metaOpen()));
+
   readonly issues = computed(() => SmpDiagramValidation.checkDiagram(this.diagram(), { knownDefIds: SMP_KNOWN_DEF_IDS }));
 
   readonly menu = signal<SmpContextMenuState | null>(null);
@@ -95,11 +98,15 @@ export class SmpDiagramStore {
 
   readonly splitRemoval = signal<SmpSplitRemovalRequest | null>(null);
 
+  readonly viewMode = signal<SmpViewModes>(SmpViewModes.Horizontal);
+
   // ───────────────────────────────
   // PRIVATE FIELDS
   // ───────────────────────────────
 
   private readonly _history = signal<History>({ future: [], past: [], present: SmpDiagramPresets.createBlankDiagram() });
+
+  private readonly _inspectorSuppressed = signal(!1);
 
   private _lastAt = 0;
 
@@ -167,6 +174,7 @@ export class SmpDiagramStore {
   }
 
   clearSelection(): void {
+    this._inspectorSuppressed.set(!1);
     this.selection.set(null);
   }
 
@@ -179,6 +187,7 @@ export class SmpDiagramStore {
   }
 
   closeInspector(): void {
+    this._inspectorSuppressed.set(!1);
     this.selection.set(null);
     this.metaOpen.set(!1);
   }
@@ -195,7 +204,7 @@ export class SmpDiagramStore {
     const result = SmpDiagramOperations.duplicateBlock(this.diagram(), sel.id);
     if (result) {
       this.apply(() => result.diagram);
-      this.select(SmpSelectionKinds.Block, result.id);
+      this.selectWithoutInspector(SmpSelectionKinds.Block, result.id);
     }
   }
 
@@ -241,6 +250,7 @@ export class SmpDiagramStore {
   }
 
   openMeta(): void {
+    this._inspectorSuppressed.set(!1);
     this.selection.set(null);
     this.metaOpen.set(!0);
   }
@@ -366,8 +376,20 @@ export class SmpDiagramStore {
   }
 
   select(kind: SmpSelectionKinds, id: string): void {
+    this._inspectorSuppressed.set(!1);
     this.metaOpen.set(!1);
     this.selection.set({ id, kind });
+  }
+
+  /** Selects the right-clicked target for context-menu actions without opening the inspector. */
+  selectWithoutInspector(kind: SmpSelectionKinds, id: string): void {
+    this.suppressInspector();
+    this.metaOpen.set(!1);
+    this.selection.set({ id, kind });
+  }
+
+  suppressInspector(): void {
+    this._inspectorSuppressed.set(!0);
   }
 
   toggleBypass(blockId: string): void {
@@ -382,6 +404,10 @@ export class SmpDiagramStore {
     if (loc) {
       this.apply((d) => SmpDiagramOperations.updateBlock(d, blockId, { signal: loc.block.signal === SmpSignalModes.Stereo ? SmpSignalModes.Mono : SmpSignalModes.Stereo }));
     }
+  }
+
+  toggleViewMode(): void {
+    this.viewMode.set(this.viewMode() === SmpViewModes.Horizontal ? SmpViewModes.Vertical : SmpViewModes.Horizontal);
   }
 
   undo(): void {

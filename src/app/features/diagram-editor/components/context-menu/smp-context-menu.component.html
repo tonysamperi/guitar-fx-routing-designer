@@ -1,5 +1,5 @@
 @if (store.menu(); as m) {
-  <div class="ctx-backdrop" (pointerdown)="close()" (contextmenu)="$event.preventDefault(); close()"></div>
+  <div class="ctx-backdrop" (pointerdown)="onBackdropPointerDown($event)" (contextmenu)="onBackdropContextMenu($event)"></div>
   <ul class="ctx" role="menu" [style.left.px]="pos().x" [style.top.px]="pos().y">
     @for (it of m.items; track $index) {
       @if (it.separatorBefore) {

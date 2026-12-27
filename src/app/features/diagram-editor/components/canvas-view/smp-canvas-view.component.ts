@@ -1,4 +1,6 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { SmpButtonComponent } from '../../../../components/smp-button/smp-button.component';
+import { SmpButtonVariants } from '../../../../components/smp-button/smp-button-variants.enum';
 import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SMP_MAX_PATHS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
 import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../../shared/diagram/smp-types';
@@ -8,7 +10,7 @@ import { SmpDom } from '../../shared/dom/smp-dom';
 import { SmpBranchView } from '../../shared/diagram/smp-branch-view.class';
 import { SmpDiagramStore, SmpMenuItem, SmpPaletteTargetKinds } from '../../services/smp-diagram-store.service';
 import { SmpBlockCardComponent } from '../block-card/smp-block-card.component';
-import { SMP_GEOMETRY, SmpInsertMarker, SmpPoint, SmpLayoutOperations } from '../../shared/layout/smp-layout';
+import { SMP_GEOMETRY, SmpInsertMarker, SmpLayoutOperations, SmpPoint } from '../../shared/layout/smp-layout';
 import { SMP_APP_VERSION } from '../../../../shared/app/smp-app-version.const';
 
 interface BlockNode {
@@ -62,7 +64,7 @@ const splitGlyph: Record<SmpSplitKinds, string> = {
 /** SVG renderer of the diagram: grid of lanes, wires, nodes, drag & drop. All geometry comes from `computeLayout`. */
 @Component({
   host: { class: 'canvas-host' },
-  imports: [SmpBlockCardComponent, SmpResponsiveDialogComponent],
+  imports: [SmpBlockCardComponent, SmpButtonComponent, SmpResponsiveDialogComponent],
   selector: 'smp-canvas-view',
   styleUrl: './smp-canvas-view.component.scss',
   templateUrl: './smp-canvas-view.component.html',
@@ -103,7 +105,7 @@ export class SmpCanvasViewComponent {
 
   readonly helpOpen = signal(!1);
 
-  readonly inserts = computed(() => (this.drag() ? [] : SmpLayoutOperations.computeInsertMarkers(this.store.diagram(), this.layout())));
+  readonly inserts = computed(() => (this.drag() ? [] : this.view().computeInsertMarkers(this.store.diagram(), this.layout())));
 
   readonly ios = computed<IoNode[]>(() => {
     const d = this.store.diagram();
@@ -136,19 +138,17 @@ export class SmpCanvasViewComponent {
     ];
   });
 
-  readonly layout = computed(() => SmpLayoutOperations.computeLayout(this.store.diagram()));
+  readonly layout = computed(() => this.view().computeLayout(this.store.diagram()));
 
   readonly monoColor = SMP_SIGNAL_COLORS[SmpSignalModes.Mono];
+
+  readonly panning = signal(!1);
 
   readonly percent = computed(() => Math.round(this.scale() * 100));
 
   readonly scale = computed(() => {
     const z = this.zoom();
-    if (z !== null) {
-      return z;
-    }
-    const w = this.viewportW();
-    return w > 0 ? Math.min(1, w / this.layout().width) : 1;
+    return z !== null ? z : this.view().fitScale(this.layout(), this.viewportW(), this.viewportH());
   });
 
   readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroll');
@@ -159,16 +159,22 @@ export class SmpCanvasViewComponent {
 
   readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
 
+  readonly variants = SmpButtonVariants;
+
   readonly version = SMP_APP_VERSION;
 
+  readonly view = computed(() => SmpLayoutOperations.view(this.store.viewMode()));
+
   readonly viewBox = computed(() => `0 0 ${this.layout().width} ${this.layout().height}`);
+
+  readonly viewportH = signal(0);
 
   readonly viewportW = signal(0);
 
   readonly wires = computed(() => {
     const layout = this.layout();
     return this.store.connections().flatMap((c) => {
-      const d = SmpLayoutOperations.connectionPath(c, layout);
+      const d = this.view().connectionPath(c, layout);
       return d ? [{ d, key: `${c.fromId}>${c.toId}`, stereo: c.signal === SmpSignalModes.Stereo }] : [];
     });
   });
@@ -180,6 +186,8 @@ export class SmpCanvasViewComponent {
 
   private _lastDown: { at: number; id: string } | null = null;
 
+  private _pan: { active: boolean; pointerId: number; scrollLeft: number; scrollTop: number; startX: number; startY: number } | null = null;
+
   private _pending: Pending | null = null;
 
   private _pendingJunction: PendingJunction | null = null;
@@ -188,8 +196,12 @@ export class SmpCanvasViewComponent {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const el = this.scroller().nativeElement;
-      const ro = new ResizeObserver(() => this.viewportW.set(el.clientWidth));
+      const ro = new ResizeObserver(() => {
+        this.viewportH.set(el.clientHeight);
+        this.viewportW.set(el.clientWidth);
+      });
       ro.observe(el);
+      this.viewportH.set(el.clientHeight);
       this.viewportW.set(el.clientWidth);
       destroyRef.onDestroy(() => ro.disconnect());
     });
@@ -249,7 +261,7 @@ export class SmpCanvasViewComponent {
 
   menuBlock(ev: MouseEvent, node: BlockNode): void {
     const id = node.block.id;
-    this.store.select(SmpSelectionKinds.Block, id);
+    this.store.selectWithoutInspector(SmpSelectionKinds.Block, id);
     this._menu(ev, [
       { label: 'Change type…', run: () => this.store.changeSelectedType() },
       { label: node.block.bypassed ? 'Enable' : 'Bypass', run: () => this.store.toggleBypass(id) },
@@ -263,7 +275,7 @@ export class SmpCanvasViewComponent {
   }
 
   menuIo(ev: MouseEvent, node: IoNode): void {
-    this.store.select(SmpSelectionKinds.Io, node.block.id);
+    this.store.selectWithoutInspector(SmpSelectionKinds.Io, node.block.id);
     const loc = SmpDiagramOperations.locate(this.store.diagram(), node.block.id);
     const items: SmpMenuItem[] = [{ label: 'Change type…', run: () => this.store.changeSelectedType() }];
     if (loc?.kind === SmpSelectionKinds.Io) {
@@ -273,7 +285,7 @@ export class SmpCanvasViewComponent {
   }
 
   menuJunction(ev: MouseEvent, kind: SmpSelectionKinds, id: string, pathId: string): void {
-    this.store.select(kind, id);
+    this.store.selectWithoutInspector(kind, id);
     const isSplit = kind === SmpSelectionKinds.Split;
     this._menu(ev, [
       isSplit
@@ -283,7 +295,7 @@ export class SmpCanvasViewComponent {
   }
 
   menuPath(ev: MouseEvent, pathId: string): void {
-    this.store.select(SmpSelectionKinds.Path, pathId);
+    this.store.selectWithoutInspector(SmpSelectionKinds.Path, pathId);
     this._menu(ev, this._pathItems(pathId, !1));
   }
 
@@ -306,7 +318,11 @@ export class SmpCanvasViewComponent {
     }
     // Selection (and the inspector) happens on release, so a drag never opens the panel under the pointer.
     this._pending = { block: node.block, startX: ev.clientX, startY: ev.clientY };
-    this.svgElement().setPointerCapture(ev.pointerId);
+    try {
+      this.svgElement().setPointerCapture(ev.pointerId);
+    } catch {
+      // Synthetic/programmatic pointer events may not support capture.
+    }
   }
 
   onIoDoubleClick(node: IoNode): void {
@@ -319,7 +335,11 @@ export class SmpCanvasViewComponent {
       return;
     }
     this._pendingJunction = { dragging: !1, id: j.id, kind: j.kind, pathId: j.pathId, startX: ev.clientX, startY: ev.clientY };
-    this.svgElement().setPointerCapture(ev.pointerId);
+    try {
+      this.svgElement().setPointerCapture(ev.pointerId);
+    } catch {
+      // Synthetic/programmatic pointer events may not support capture.
+    }
   }
 
   onMove(ev: PointerEvent): void {
@@ -342,9 +362,64 @@ export class SmpCanvasViewComponent {
     this.drag.set({ block: pending.block, target: this.layout().hitSlot(p.x, p.y), x: p.x, y: p.y });
   }
 
-  /** Click on the empty area around the diagram deselects. */
-  onScrollerDown(ev: PointerEvent): void {
-    if (ev.target === ev.currentTarget) {
+  onScrollerMove(ev: PointerEvent): void {
+    const pan = this._pan;
+    if (!pan || ev.pointerId !== pan.pointerId) {
+      return;
+    }
+    const dx = ev.clientX - pan.startX;
+    const dy = ev.clientY - pan.startY;
+    if (!pan.active && Math.hypot(dx, dy) < dragThreshold) {
+      return;
+    }
+    if (!pan.active) {
+      pan.active = !0;
+      this.panning.set(!0);
+      this.store.menu.set(null);
+      this.store.clearSelection();
+    }
+    const el = this.scroller().nativeElement;
+    el.scrollLeft = pan.scrollLeft - dx;
+    el.scrollTop = pan.scrollTop - dy;
+    ev.preventDefault();
+  }
+
+  onScrollerPointerDown(ev: PointerEvent): void {
+    if (ev.button === 2) {
+      return;
+    }
+    const middle = ev.button === 1;
+    const target = ev.target;
+    const onBackground = middle || target === ev.currentTarget || (target instanceof Element && !!target.closest('[data-bg]'));
+    if (!onBackground) {
+      return;
+    }
+    if (middle) {
+      ev.preventDefault();
+      this.store.menu.set(null);
+    }
+    const el = this.scroller().nativeElement;
+    this._pan = {
+      active: middle,
+      pointerId: ev.pointerId,
+      scrollLeft: el.scrollLeft,
+      scrollTop: el.scrollTop,
+      startX: ev.clientX,
+      startY: ev.clientY,
+    };
+    this.panning.set(middle);
+    (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
+  }
+
+  onScrollerUp(ev: PointerEvent): void {
+    const pan = this._pan;
+    if (!pan || ev.pointerId !== pan.pointerId) {
+      return;
+    }
+    const wasActive = pan.active;
+    this._pan = null;
+    this.panning.set(!1);
+    if (!wasActive && ev.button === 0) {
       this.store.clearSelection();
     }
   }
@@ -443,27 +518,6 @@ export class SmpCanvasViewComponent {
     this.setZoom(this.scale() * factor);
   }
 
-  private _boundaryAt(pathId: string, x: number): number {
-    const layout = this.layout();
-    const columns = this.store.diagram().columns;
-    const half = SMP_GEOMETRY.colW / 2;
-    let best = 0;
-    let bestDist = Infinity;
-    for (let b = 0; b <= columns; b++) {
-      const bx =
-        b === 0
-          ? layout.colX(pathId, 0) - half
-          : b === columns
-            ? layout.colX(pathId, columns - 1) + half
-            : (layout.colX(pathId, b - 1) + layout.colX(pathId, b)) / 2;
-      if (Math.abs(x - bx) < bestDist) {
-        best = b;
-        bestDist = Math.abs(x - bx);
-      }
-    }
-    return best;
-  }
-
   /** Moves a split/merge node live (one undo step); it snaps to column boundaries and stops at lane-B blocks. */
   private _dragJunction(ev: PointerEvent, j: PendingJunction): void {
     if (!j.dragging && Math.hypot(ev.clientX - j.startX, ev.clientY - j.startY) < dragThreshold) {
@@ -473,7 +527,9 @@ export class SmpCanvasViewComponent {
       j.dragging = !0;
       this.store.closeInspector();
     }
-    const column = this._boundaryAt(j.pathId, this._local(ev).x);
+    const d = this.store.diagram();
+    const layout = this.layout();
+    const column = this.view().boundaryFromPoint(d, layout, j.pathId, this._local(ev));
     const isSplit = j.kind === SmpSelectionKinds.Split;
     this.store.apply(
       (d) => (isSplit ? SmpDiagramOperations.moveSplit(d, j.pathId, column) : SmpDiagramOperations.moveMerge(d, j.pathId, column)),
@@ -490,6 +546,7 @@ export class SmpCanvasViewComponent {
   private _menu(ev: MouseEvent, items: SmpMenuItem[]): void {
     ev.preventDefault();
     ev.stopPropagation();
+    this.store.suppressInspector();
     this.store.menu.set({ items, x: ev.clientX, y: ev.clientY });
   }
 

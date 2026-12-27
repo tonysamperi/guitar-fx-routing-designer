@@ -5,3 +5,35 @@
 .ins { opacity: 0; cursor: pointer; transition: opacity 0.12s; }
 svg:hover .ins { opacity: 0.25; }
 svg:hover .ins:hover { opacity: 1; }
+
+.canvas-scroll {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  background-color: #0e1014;
+  background-image: radial-gradient(#303742 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+  cursor: grab;
+  touch-action: none;
+
+  svg {
+    display: block;
+    flex: none;
+    height: auto;
+    margin: auto;
+    user-select: none;
+  }
+}
+
+.canvas-scroll.panning {
+  cursor: grabbing;
+
+  svg,
+  .node,
+  .click,
+  .slot,
+  .ins {
+    cursor: grabbing !important;
+  }
+}

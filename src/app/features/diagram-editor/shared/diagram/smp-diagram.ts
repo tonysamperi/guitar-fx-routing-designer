@@ -126,33 +126,83 @@ export class SmpDiagramOperations {
     };
   }
 
-  /** Clones the block into the first free active slot (same lane to the right first). */
+  /** Clones the block into the nearest slot on the same lane, preferring the adjacent right/left slot. */
   static duplicateBlock(d: SmpDiagram, id: string): { diagram: SmpDiagram; id: string } | null {
     const loc = SmpDiagramOperations.locate(d, id);
     if (loc?.kind !== SmpSelectionKinds.Block) {
       return null;
     }
-    const rows = SmpDiagramOperations.slotRows(d);
-    const rowIndex = rows.findIndex((r) => r.pathId === loc.slot.pathId && r.lane === loc.slot.lane);
-    const candidates: SmpSlotRef[] = [];
-    const range = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from) }, (_unused_, i) => from + i);
-    for (const c of range(loc.slot.column + 1, d.columns)) {
-      candidates.push({ ...loc.slot, column: c });
+    const copyId = SmpDiagramOperations.newId('b');
+    const slot = loc.slot;
+    const adjacent = [slot.column + 1, slot.column - 1]
+      .filter((column) => column >= 0 && column < d.columns)
+      .map((column) => ({ ...slot, column }));
+    const canPlaceAdjacent = adjacent.some(
+      (candidate) => SmpDiagramOperations.isSlotActive(d, candidate) && !SmpDiagramOperations.getBlockAt(d, candidate),
+    );
+    if (!canPlaceAdjacent && d.columns >= SMP_MAX_COLUMNS) {
+      const sameLane = Array.from({ length: d.columns }, (_unused_, column) => column)
+        .filter((column) => column !== slot.column)
+        .sort((a, b) => Math.abs(a - slot.column) - Math.abs(b - slot.column) || a - b)
+        .map((column) => ({ ...slot, column }));
+      const fallback = sameLane.find(
+        (candidate) => SmpDiagramOperations.isSlotActive(d, candidate) && !SmpDiagramOperations.getBlockAt(d, candidate),
+      );
+      if (!fallback) {
+        return null;
+      }
+      const fallbackDiagram = SmpDiagramOperations.setSlot(d, fallback, { ...loc.block, id: copyId });
+      return SmpDiagramOperations.locate(fallbackDiagram, copyId) ? { diagram: fallbackDiagram, id: copyId } : null;
     }
-    rows.forEach((r, i) => {
-      if (i !== rowIndex) {
-        range(0, d.columns).forEach((c) => candidates.push({ column: c, lane: r.lane, pathId: r.pathId }));
+
+    const diagram = SmpDiagramOperations._mutate(d, (x) => {
+      const current = SmpDiagramOperations.locate(x, id);
+      if (current?.kind !== SmpSelectionKinds.Block) {
+        return;
+      }
+      const copy: SmpBlockInstance = { ...current.block, id: copyId };
+      const candidates = [current.slot.column + 1, current.slot.column - 1]
+        .filter((column) => column >= 0 && column < x.columns)
+        .map((column) => ({ ...current.slot, column }));
+      const target = candidates.find(
+        (candidate) => SmpDiagramOperations.isSlotActive(x, candidate) && !SmpDiagramOperations.getBlockAt(x, candidate),
+      );
+      if (target) {
+        const path = SmpDiagramOperations.findPath(x, target.pathId);
+        if (path) {
+          path.lanes[target.lane][target.column] = copy;
+        }
+        return;
+      }
+
+      const insertAt = Math.min(current.slot.column + 1, x.columns);
+      x.columns = Math.min(SMP_MAX_COLUMNS, x.columns + 1);
+      x.paths.forEach((p) => {
+        p.lanes[SmpLanes.A].splice(insertAt, 0, null);
+        p.lanes[SmpLanes.B].splice(insertAt, 0, null);
+        p.lanes[SmpLanes.A].length = x.columns;
+        p.lanes[SmpLanes.B].length = x.columns;
+      });
+      x.splits.forEach((s) => {
+        if (s.column >= insertAt) {
+          s.column += 1;
+        }
+      });
+      x.merges.forEach((m) => {
+        if (m.column >= insertAt) {
+          m.column += 1;
+        }
+      });
+      const placed = { ...current.slot, column: insertAt };
+      if (!SmpDiagramOperations.isSlotActive(x, placed)) {
+        return;
+      }
+      const path = SmpDiagramOperations.findPath(x, placed.pathId);
+      if (path) {
+        path.lanes[placed.lane][placed.column] = copy;
       }
     });
-    for (const c of range(0, loc.slot.column)) {
-      candidates.push({ ...loc.slot, column: c });
-    }
-    const target = candidates.find((c) => SmpDiagramOperations.isSlotActive(d, c) && !SmpDiagramOperations.getBlockAt(d, c));
-    if (!target) {
-      return null;
-    }
-    const copy: SmpBlockInstance = { ...loc.block, id: SmpDiagramOperations.newId('b') };
-    return { diagram: SmpDiagramOperations.setSlot(d, target, copy), id: copy.id };
+    return SmpDiagramOperations.locate(diagram, copyId) ? { diagram, id: copyId } : null;
   }
 
   static emptyLane(columns: number): SmpLaneSlots {
