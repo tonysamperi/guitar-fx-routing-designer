@@ -160,23 +160,22 @@
   </svg>
 </div>
 @if (helpOpen()) {
-  <smp-responsive-dialog ariaLabel="Diagram help" dialogWidth="380px" (closeRequested)="closeHelp()">
+  <smp-responsive-dialog ariaLabel="Diagram help" dialogWidth="520px" (closeRequested)="closeHelp()">
     <section class="palette help-dialog">
       <header class="dlg-top">
         <h2 class="dlg-title">Diagram help</h2>
         <smp-close-button aria-label="Close diagram help" title="Close diagram help" (closeRequested)="closeHelp()" />
       </header>
       <dl class="help-list">
-        <div class="help-row"><dt>Switch view</dt><dd>Use the blue button beside Undo / Redo</dd></div>
-        <div class="help-row"><dt>Pan canvas</dt><dd>Drag background, or middle mouse button</dd></div>
-        <div class="help-row"><dt>Zoom</dt><dd>Ctrl/Cmd + mouse wheel, or +/− controls</dd></div>
-        <div class="help-row"><dt>Move block</dt><dd>Drag a block to an empty active slot</dd></div>
-        <div class="help-row"><dt>Move split/merge</dt><dd>Drag the S / M junction along the path</dd></div>
-        <div class="help-row"><dt>Add block</dt><dd>Click an empty slot or a “+” marker</dd></div>
-        <div class="help-row"><dt>Context menu</dt><dd>Right-click a block, slot, junction or path</dd></div>
-        <div class="help-row"><dt>Change I/O</dt><dd>Double-click the IN / OUT node</dd></div>
+        <div class="help-row"><dt>Switch view</dt><dd>Use the blue button beside Undo / Redo.</dd></div>
+        <div class="help-row"><dt>Pan canvas</dt><dd>Drag the background or use the middle mouse button.</dd></div>
+        <div class="help-row"><dt>Zoom</dt><dd>Ctrl/Cmd + mouse wheel or the +/− controls.</dd></div>
+        <div class="help-row"><dt>Move block</dt><dd>Drag a block to an empty active slot.</dd></div>
+        <div class="help-row"><dt>Move split/merge</dt><dd>Drag the S / M junction along the path.</dd></div>
+        <div class="help-row"><dt>Add block</dt><dd>Click an empty slot or a “+” marker.</dd></div>
+        <div class="help-row"><dt>Context menu</dt><dd>Right-click a block, slot, junction or path.</dd></div>
+        <div class="help-row"><dt>Change I/O</dt><dd>Double-click the IN / OUT node.</dd></div>
       </dl>
-      <p class="hint">v{{ version }}</p>
     </section>
   </smp-responsive-dialog>
 }

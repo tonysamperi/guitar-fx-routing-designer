@@ -98,7 +98,11 @@ smp-editor-header {
 .help-dialog .dlg-title { margin: 0; font-size: 16px; white-space: nowrap; }
 .help-content { display: grid; gap: 10px; color: var(--dim); font-size: 13px; }
 .help-content p { margin: 0; }
-.help-row { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.help-list { display: grid; margin: 0; overflow-y: auto; border: 2px solid var(--line); }
+.help-row { display: grid; grid-template-columns: minmax(125px, 0.9fr) minmax(0, 2fr); color: var(--text); }
+.help-row:not(:last-child) { border-bottom: 1px solid var(--line); }
+.help-row dt, .help-row dd { min-width: 0; margin: 0; padding: 9px 10px; line-height: 1.35; }
+.help-row dt { border-right: 1px solid var(--line); background: var(--panel-2); font-weight: 700; }
 
 // ---- palette
 .palette {

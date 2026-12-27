@@ -21,6 +21,7 @@ All notable changes to this project are documented in this file. The in-app chan
 - Renamed the package to `@gilmouring/guitar-fx-routing-designer` and centralised the displayed app version on `package.json` via `resolveJsonModule`.
 - Moved layout components under `src/app/components/layout/`, added generic `smp-header`, `smp-header-menu` and `smp-footer` components, and moved zoom controls onto the canvas.
 - Extended `smp-responsive-dialog` with `panelClass`, `modal` (pass-through overlay support) and `fullScreen`.
+- Restructured the Diagram help modal as a wider, bordered two-column reference table and removed its duplicate version label.
 - Added configurable category abbreviations (`SmpCategoryMeta.abbr`) and removed `Amp+Cab` (`fx:amp-cab`) from the registry, enum, catalogue, icons and presets.
 - Fixed adjacent same-lane placement in `SmpDiagramOperations.duplicateBlock`, suppressed inspector opening on right-click and duplication, and forwarded clicks/right-clicks through the context-menu backdrop.
 - Added background drag and middle-mouse panning with `touch-action: none` and `auxclick` suppression on the canvas.
