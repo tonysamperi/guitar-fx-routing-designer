@@ -1,0 +1,28 @@
+<smp-responsive-dialog ariaLabel="Changelog" dialogWidth="100vw" [fullScreen]="!0" panelClass="changelog-dialog" (closeRequested)="closeRequested.emit()">
+  <header class="changelog-header">
+    <div class="changelog-title-block">
+      <span class="changelog-eyebrow">GILMOURING · FX ROUTING DESIGNER</span>
+      <h2 class="changelog-title">Changelog</h2>
+      <p class="changelog-subtitle">What's new in v{{ version }}</p>
+    </div>
+    <smp-button aria-label="Close changelog" title="Close changelog" [variant]="variants.Neutral" (click)="closeRequested.emit()">✕</smp-button>
+  </header>
+
+  <div class="changelog-content">
+    @for (entry of entries; track entry.version) {
+      <section class="changelog-release">
+        <div class="changelog-version">
+          <span class="changelog-version-tag">v{{ entry.version }}</span>
+          @if (entry.version === version) {
+            <span class="changelog-current">CURRENT</span>
+          }
+        </div>
+        <ul class="changelog-list">
+          @for (change of entry.changes; track change) {
+            <li>{{ change }}</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</smp-responsive-dialog>

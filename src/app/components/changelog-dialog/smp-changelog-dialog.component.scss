@@ -1,0 +1,125 @@
+.changelog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  border-bottom: 2px solid var(--line);
+  background: var(--color-primary, #FDE152);
+  color: var(--text);
+}
+
+.changelog-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.changelog-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.75;
+}
+
+.changelog-title {
+  margin: 0;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.changelog-subtitle {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.changelog-content {
+  flex: 1;
+  overflow: auto;
+  padding: 28px;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.changelog-release {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 2px solid var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.changelog-version {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.changelog-version-tag {
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  background: var(--text);
+  color: var(--color-primary, #FDE152);
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.changelog-current {
+  padding: 3px 7px;
+  border: 1.5px solid var(--line);
+  background: var(--color-primary, #FDE152);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.changelog-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+
+  li::marker {
+    color: var(--danger);
+  }
+}
+
+@media (max-width: 720px) {
+  .changelog-header {
+    padding: 16px 18px;
+  }
+
+  .changelog-content {
+    padding: 18px;
+  }
+
+  .changelog-release {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .changelog-version {
+    flex-direction: row;
+    align-items: center;
+  }
+}

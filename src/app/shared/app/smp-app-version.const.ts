@@ -1,1 +1,3 @@
-export const SMP_APP_VERSION = '1.1.0';
+import packageJson from '../../../../package.json';
+
+export const SMP_APP_VERSION = packageJson.version;
