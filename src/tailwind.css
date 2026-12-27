@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "gilmouring";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #F4F1EA;
+  --color-base-200: #E8E4DB;
+  --color-base-300: #DCD7CC;
+  --color-base-content: #1A120C;
+  --color-primary: #FDE152;
+  --color-primary-content: #1A120C;
+  --color-secondary: #2B1A12;
+  --color-secondary-content: #F4F1EA;
+  --color-accent: #2340FF;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #1A120C;
+  --color-neutral-content: #F4F1EA;
+  --color-info: #3B82F6;
+  --color-info-content: #1A120C;
+  --color-success: #3A6B3F;
+  --color-success-content: #FFFFFF;
+  --color-warning: #E0523C;
+  --color-warning-content: #1A120C;
+  --color-error: #E04040;
+  --color-error-content: #000000;
+  --radius-selector: 2px;
+  --radius-field: 2px;
+  --radius-box: 4px;
+  --border: 2px;
+  --depth: 0;
+}
