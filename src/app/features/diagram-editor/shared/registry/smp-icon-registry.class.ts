@@ -5,7 +5,6 @@ const circle = (x: number, y: number, r: number): string =>
 
 const smpIcons: Readonly<Record<string, readonly string[]>> = {
   amp: ['M9 7V5h6v2', 'M2 7h20v12H2z', 'M2 11.5h20', circle(6, 9.3, .4), circle(10, 9.3, .4), circle(14, 9.3, .4), circle(18, 9.3, .4), 'M5 15.5h14'],
-  ampcab: ['M4 2h16v6H4z', 'M7 5h.01', 'M10 5h.01', 'M13 5h4', 'M3 10h18v12H3z', circle(12, 16, 3.5), circle(12, 16, .5)],
   aux: ['M11 6l1-3 1 3v5h-2z', 'M11 8.5h2', 'M8 11h8v7H8z', 'M12 18v3'],
   cab: ['M4 3h16v18H4z', circle(12, 12, 5.5), circle(12, 12, 2)],
   clock: ['M4 4v16', 'M10 7v10', 'M15.5 9.5v5', 'M20.5 11.5v1'],

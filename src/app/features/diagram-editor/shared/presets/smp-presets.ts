@@ -84,7 +84,7 @@ export class SmpDiagramPresets {
             a: [
               ['fx:dynamics', 'Comp'],
               ['fx:distortion', 'Scream'],
-              ['fx:amp-cab', 'AC30'],
+              ['fx:amp', 'AC30'],
               ['fx:eq', 'Cut'],
               ['fx:volume-pan', 'Pan L', stereo],
               ['fx:eq', 'Master EQ'],
@@ -94,7 +94,7 @@ export class SmpDiagramPresets {
             b: [
               null,
               null,
-              ['fx:amp-cab', 'Twin'],
+              ['fx:amp', 'Twin'],
               ['fx:modulation', 'Tremolo'],
               ['fx:volume-pan', 'Pan R', stereo],
             ],
@@ -148,7 +148,7 @@ export class SmpDiagramPresets {
             a: [
               ['fx:dynamics', 'Gate'],
               ['fx:distortion', 'Minotaur'],
-              ['fx:amp-cab', 'Dry Amp'],
+              ['fx:amp', 'Dry Amp'],
               ['fx:eq', 'Dry EQ'],
             ],
             b: [

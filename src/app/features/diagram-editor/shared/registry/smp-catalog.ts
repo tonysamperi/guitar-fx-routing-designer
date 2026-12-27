@@ -64,7 +64,6 @@ export const SMP_BLOCK_CATALOG: readonly SmpBlockDefinition[] = [
   fx('pitch-synth', SmpBlockCategories.PitchSynth, 'Pitch/Synth', 'note', mono, ['octave', 'harmony', 'whammy']),
   fx('filter', SmpBlockCategories.Filter, 'Filter', 'filter', mono, ['envelope', 'auto-wah']),
   fx('wah', SmpBlockCategories.Wah, 'Wah', 'wah', mono, ['cry baby']),
-  fx('amp-cab', SmpBlockCategories.AmpCab, 'Amp+Cab', 'ampcab', mono, ['combo', 'amp and cab']),
   fx('amp', SmpBlockCategories.Amp, 'Amp', 'amp', mono, ['head']),
   fx('preamp', SmpBlockCategories.Preamp, 'Preamp', 'preamp', mono),
   fx('cab', SmpBlockCategories.Cab, 'Cab', 'cab', mono, ['cabinet', 'speaker']),

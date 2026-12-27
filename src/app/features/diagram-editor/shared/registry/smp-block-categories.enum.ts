@@ -2,7 +2,6 @@
 
 export enum SmpBlockCategories {
   Amp = 'amp',
-  AmpCab = 'amp-cab',
   Cab = 'cab',
   Delay = 'delay',
   Distortion = 'distortion',
