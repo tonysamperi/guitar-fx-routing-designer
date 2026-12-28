@@ -104,6 +104,27 @@
   }
 }
 
+.changelog-change-card {
+  border: 2px solid var(--line);
+  border-radius: 0px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.changelog-change-body {
+  padding: 12px 16px;
+}
+
+.changelog-change-text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  display: block;
+}
+
 @media (max-width: 720px) {
   .changelog-header {
     padding: 16px 18px;

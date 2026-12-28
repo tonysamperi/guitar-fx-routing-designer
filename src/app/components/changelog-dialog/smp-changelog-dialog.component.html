@@ -17,11 +17,15 @@
             <span class="changelog-current">CURRENT</span>
           }
         </div>
-        <ul class="changelog-list">
+        <div class="changelog-changes">
           @for (change of entry.changes; track change) {
-            <li>{{ change }}</li>
+            <div class="changelog-change-card rounded-md border bg-card shadow-sm mb-2">
+              <div class="changelog-change-body p-3">
+                <span class="changelog-change-text">{{ change }}</span>
+              </div>
+            </div>
           }
-        </ul>
+        </div>
       </section>
     }
   </div>
