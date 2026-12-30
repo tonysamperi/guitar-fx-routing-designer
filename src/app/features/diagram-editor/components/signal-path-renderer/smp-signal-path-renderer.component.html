@@ -1,0 +1,38 @@
+<!-- wires: mono = single line, stereo = twin line -->
+@for (wire of wires(); track wire.key) {
+  @if (wire.stereo) {
+    <svg:path [attr.d]="wire.d" fill="none" stroke="#FDE152" stroke-width="3" transform="translate(0 -3)" pointer-events="none" />
+    <svg:path [attr.d]="wire.d" fill="none" stroke="#000000" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="1 6" stroke-dashoffset="1" transform="translate(0 -3)" pointer-events="none" />
+    <svg:path [attr.d]="wire.d" fill="none" stroke="#FDE152" stroke-width="3" transform="translate(0 3)" pointer-events="none" />
+    <svg:path [attr.d]="wire.d" fill="none" stroke="#000000" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="1 6" stroke-dashoffset="1" transform="translate(0 3)" pointer-events="none" />
+  } @else {
+    <svg:path [attr.d]="wire.d" fill="none" stroke="#FDE152" stroke-width="3" pointer-events="none" />
+    <svg:path [attr.d]="wire.d" fill="none" stroke="#000000" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="1 6" stroke-dashoffset="1" pointer-events="none" />
+  }
+}
+
+@for (wire of wires(); track wire.key) {
+  @for (jack of wire.jacks; track $index) {
+    <svg:circle class="jack" [attr.cx]="jack.x" [attr.cy]="jack.y" r="6" fill="#FDE152" stroke="#1A120C" stroke-width="2" pointer-events="none" />
+  }
+}
+
+<ng-content />
+
+<!-- split / merge junctions -->
+@for (junction of junctions(); track junction.id) {
+  <svg:g
+    class="node"
+    (pointerdown)="onJunctionPointerDown($event, junction)"
+    (contextmenu)="onJunctionContextMenu($event, junction)"
+  >
+    <svg:circle
+      [attr.cx]="junction.x"
+      [attr.cy]="junction.y"
+      r="6"
+      fill="#FDE152"
+      [attr.stroke]="junction.id === selectedId() ? '#2340FF' : '#1A120C'"
+      stroke-width="2"
+    />
+  </svg:g>
+}

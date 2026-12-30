@@ -2,13 +2,13 @@ import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, I
 import { SmpCloseButtonComponent } from '../../../../components/smp-close-button/smp-close-button.component';
 import { SmpResponsiveDialogComponent } from '../../../../components/responsive-dialog/smp-responsive-dialog.component';
 import { SMP_MAX_PATHS, SmpDiagramOperations } from '../../shared/diagram/smp-diagram';
-import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotRef, SmpSplitKinds } from '../../shared/diagram/smp-types';
-import { SMP_SIGNAL_COLORS } from '../../shared/registry/smp-categories';
+import { SmpBlockInstance, SmpLanes, SmpSelectionKinds, SmpSignalModes, SmpSlotRef } from '../../shared/diagram/smp-types';
 import { SmpBlockRegistry } from '../../shared/registry/smp-registry';
 import { SmpDom } from '../../shared/dom/smp-dom';
 import { SmpBranchView } from '../../shared/diagram/smp-branch-view.class';
 import { SmpDiagramStore, SmpMenuItem, SmpPaletteTargetKinds } from '../../services/smp-diagram-store.service';
 import { SmpBlockCardComponent } from '../block-card/smp-block-card.component';
+import { SmpSignalPathRendererComponent } from '../signal-path-renderer/smp-signal-path-renderer.component';
 import { SMP_GEOMETRY, SmpInsertMarker, SmpLayoutOperations, SmpPoint } from '../../shared/layout/smp-layout';
 import { SMP_APP_VERSION } from '../../../../shared/app/smp-app-version.const';
 
@@ -52,18 +52,10 @@ const maxZoom = 3;
 const dragThreshold = 5;
 const doubleClickMs = 350;
 
-const splitGlyph: Record<SmpSplitKinds, string> = {
-  [SmpSplitKinds.AB]: 'A/B',
-  [SmpSplitKinds.Crossover]: 'XOV',
-  [SmpSplitKinds.Dynamic]: 'DYN',
-  [SmpSplitKinds.StereoY]: 'SY',
-  [SmpSplitKinds.Y]: 'Y',
-};
-
 /** SVG renderer of the diagram: grid of lanes, wires, nodes, drag & drop. All geometry comes from `computeLayout`. */
 @Component({
   host: { class: 'canvas-host' },
-  imports: [SmpBlockCardComponent, SmpCloseButtonComponent, SmpResponsiveDialogComponent],
+  imports: [SmpBlockCardComponent, SmpCloseButtonComponent, SmpResponsiveDialogComponent, SmpSignalPathRendererComponent],
   selector: 'smp-canvas-view',
   styleUrl: './smp-canvas-view.component.scss',
   templateUrl: './smp-canvas-view.component.html',
@@ -128,18 +120,16 @@ export class SmpCanvasViewComponent {
     return [
       ...d.paths.flatMap((path) => {
         const split = SmpDiagramOperations.findSplit(d, path.id);
-        return split ? [{ ...at(split.id), glyph: splitGlyph[split.kind], id: split.id, kind: SmpSelectionKinds.Split, pathId: split.pathId }] : [];
+        return split ? [{ ...at(split.id), id: split.id, kind: SmpSelectionKinds.Split, pathId: split.pathId }] : [];
       }),
       ...d.paths.flatMap((path) => {
         const merge = SmpDiagramOperations.findMerge(d, path.id);
-        return merge ? [{ ...at(merge.id), glyph: 'MIX', id: merge.id, kind: SmpSelectionKinds.Merge, pathId: merge.pathId }] : [];
+        return merge ? [{ ...at(merge.id), id: merge.id, kind: SmpSelectionKinds.Merge, pathId: merge.pathId }] : [];
       }),
     ];
   });
 
   readonly layout = computed(() => this.view().computeLayout(this.store.diagram()));
-
-  readonly monoColor = SMP_SIGNAL_COLORS[SmpSignalModes.Mono];
 
   readonly panning = signal(!1);
 
@@ -151,8 +141,6 @@ export class SmpCanvasViewComponent {
   });
 
   readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroll');
-
-  readonly stereoColor = SMP_SIGNAL_COLORS[SmpSignalModes.Stereo];
 
   readonly store = inject(SmpDiagramStore);
 
@@ -169,10 +157,12 @@ export class SmpCanvasViewComponent {
   readonly viewportW = signal(0);
 
   readonly wires = computed(() => {
+    const diagram = this.store.diagram();
     const layout = this.layout();
+    const view = this.view();
     return this.store.connections().flatMap((c) => {
-      const d = this.view().connectionPath(c, layout);
-      return d ? [{ d, key: `${c.fromId}>${c.toId}`, stereo: c.signal === SmpSignalModes.Stereo }] : [];
+      const d = view.connectionPath(c, layout);
+      return d ? [{ d, jacks: view.connectionJacks(c, layout, diagram), key: `${c.fromId}>${c.toId}`, stereo: c.signal === SmpSignalModes.Stereo }] : [];
     });
   });
 

@@ -66,48 +66,26 @@
       </g>
     }
 
-    <!-- wires: mono = single line, stereo = twin line -->
-    @for (w of wires(); track w.key) {
-      @if (w.stereo) {
-        <path [attr.d]="w.d" fill="none" [attr.stroke]="stereoColor" stroke-width="2" transform="translate(0 -2.5)" pointer-events="none" />
-        <path [attr.d]="w.d" fill="none" [attr.stroke]="stereoColor" stroke-width="2" transform="translate(0 2.5)" pointer-events="none" />
-      } @else {
-        <path [attr.d]="w.d" fill="none" [attr.stroke]="monoColor" stroke-width="2.5" pointer-events="none" />
+    <svg:g
+      smpSignalPathRenderer
+      [junctions]="junctions()"
+      [selectedId]="store.selection()?.id ?? null"
+      [wires]="wires()"
+      (junctionContextMenu)="menuJunction($event.event, $event.junction.kind, $event.junction.id, $event.junction.pathId)"
+      (junctionPointerDown)="onJunctionDown($event.event, $event.junction)"
+    >
+
+      <!-- insert-between markers -->
+      @for (m of inserts(); track m.key) {
+        <g data-ui class="ins" (click)="insertAt(m)" (contextmenu)="insertMenu($event, m)">
+          <title>Click: add block · Right-click: add / split</title>
+          <circle [attr.cx]="m.x" [attr.cy]="m.y" r="13" fill="transparent" />
+          <circle [attr.cx]="m.x" [attr.cy]="m.y" r="8.4" fill="#FFFFFF" stroke="#2340FF" stroke-width="1.5" />
+          <path [attr.d]="'M' + (m.x - 3.6) + ' ' + m.y + 'h7.2M' + m.x + ' ' + (m.y - 3.6) + 'v7.2'" stroke="#2340FF" stroke-width="1.8" stroke-linecap="round" />
+        </g>
       }
-    }
+    </svg:g>
 
-    <!-- insert-between markers -->
-    @for (m of inserts(); track m.key) {
-      <g data-ui class="ins" (click)="insertAt(m)" (contextmenu)="insertMenu($event, m)">
-        <title>Click: add block · Right-click: add / split</title>
-        <circle [attr.cx]="m.x" [attr.cy]="m.y" r="13" fill="transparent" />
-        <circle [attr.cx]="m.x" [attr.cy]="m.y" r="8.4" fill="#FFFFFF" stroke="#2340FF" stroke-width="1.5" />
-        <path [attr.d]="'M' + (m.x - 3.6) + ' ' + m.y + 'h7.2M' + m.x + ' ' + (m.y - 3.6) + 'v7.2'" stroke="#2340FF" stroke-width="1.8" stroke-linecap="round" />
-      </g>
-    }
-
-    <!-- split / merge junctions -->
-    @for (j of junctions(); track j.id) {
-      <g class="node" (pointerdown)="onJunctionDown($event, j)" (contextmenu)="menuJunction($event, j.kind, j.id, j.pathId)">
-        <circle
-          [attr.cx]="j.x"
-          [attr.cy]="j.y"
-          [attr.r]="geometry.junctionR"
-          [attr.fill]="isSelected(j.id) ? '#FDE152' : '#F4F1EA'"
-          [attr.stroke]="isSelected(j.id) ? '#2340FF' : '#1A120C'"
-          stroke-width="2"
-        />
-        <text
-          [attr.x]="j.x"
-          [attr.y]="j.y + 3"
-          text-anchor="middle"
-          font-size="8.5"
-          font-weight="700"
-          fill="#1A120C"
-          pointer-events="none"
-        >{{ j.glyph }}</text>
-      </g>
-    }
 
     <!-- I/O nodes -->
     @for (n of ios(); track n.block.id) {

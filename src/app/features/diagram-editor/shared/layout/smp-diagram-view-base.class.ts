@@ -11,6 +11,8 @@ import { SmpPoint } from './smp-point.model';
 export abstract class SmpDiagramViewBase implements SmpDiagramView {
   abstract readonly flowPitch: number;
 
+  protected abstract readonly _blockFlowRadius: number;
+
   protected abstract readonly _markerSide: number;
 
   protected abstract readonly _slotTolerance: number;
@@ -54,6 +56,18 @@ export abstract class SmpDiagramViewBase implements SmpDiagramView {
   }
 
   abstract computeLayout(d: SmpDiagram): SmpDiagramLayout;
+
+  connectionJacks(c: SmpConnection, layout: SmpDiagramLayout, d: SmpDiagram): SmpPoint[] {
+    const path = d.paths.find((candidate) => candidate.id === c.pathId);
+    const pathLayout = layout.paths.find((candidate) => candidate.pathId === c.pathId);
+    const ioIds = [path?.input.id, path?.outputA.id, path?.outputB.id].filter((id): id is string => !!id);
+    const junctionIds = [pathLayout?.splitId, pathLayout?.mergeId].filter((id): id is string => !!id);
+
+    return [
+      this._connectionJackPoint(c.fromId, 1, ioIds, junctionIds, layout),
+      this._connectionJackPoint(c.toId, -1, ioIds, junctionIds, layout),
+    ].filter((point): point is SmpPoint => point !== null);
+  }
 
   abstract connectionPath(c: SmpConnection, layout: SmpDiagramLayout): string | null;
 
@@ -153,5 +167,22 @@ export abstract class SmpDiagramViewBase implements SmpDiagramView {
       shiftSplit: atSplit && !beforeBlock,
       ...this._point(layout.boundaryAt(pathId, boundary) + shift, this._railCoordinate(slot)),
     });
+  }
+
+  private _connectionJackPoint(
+    nodeId: string,
+    direction: 1 | -1,
+    ioIds: string[],
+    junctionIds: string[],
+    layout: SmpDiagramLayout,
+  ): SmpPoint | null {
+    const point = layout.nodes.get(nodeId);
+    if (!point || junctionIds.includes(nodeId)) {
+      return null;
+    }
+
+    const nodeRadius = ioIds.includes(nodeId) ? SMP_GEOMETRY.ioR : this._blockFlowRadius;
+    const offset = nodeRadius + SMP_GEOMETRY.jackR;
+    return this._point(this._flowCoordinate(point) + direction * offset, this._railCoordinate(point));
   }
 }

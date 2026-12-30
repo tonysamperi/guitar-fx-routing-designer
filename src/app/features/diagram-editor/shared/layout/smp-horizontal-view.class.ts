@@ -11,6 +11,8 @@ import { SmpPoint } from './smp-point.model';
 export class SmpHorizontalView extends SmpDiagramViewBase {
   readonly flowPitch = SMP_HORIZONTAL_GEOMETRY.colW;
 
+  protected readonly _blockFlowRadius = SMP_GEOMETRY.cardW / 2;
+
   protected readonly _markerSide = (SMP_GEOMETRY.junctionR + (SMP_HORIZONTAL_GEOMETRY.colW + SMP_GEOMETRY.junctionGutter - SMP_GEOMETRY.cardW) / 2) / 2;
 
   protected readonly _slotTolerance = SMP_GEOMETRY.cardH / 2 + 12;

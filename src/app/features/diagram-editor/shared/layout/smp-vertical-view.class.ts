@@ -11,6 +11,8 @@ import { SMP_VERTICAL_GEOMETRY } from './smp-vertical-geometry.const';
 export class SmpVerticalView extends SmpDiagramViewBase {
   readonly flowPitch = SMP_VERTICAL_GEOMETRY.colH;
 
+  protected readonly _blockFlowRadius = SMP_GEOMETRY.cardH / 2;
+
   protected readonly _markerSide = (SMP_GEOMETRY.junctionR + (SMP_VERTICAL_GEOMETRY.colH + SMP_GEOMETRY.junctionGutter - SMP_GEOMETRY.cardH) / 2) / 2;
 
   protected readonly _slotTolerance = SMP_GEOMETRY.cardW / 2 + 12;

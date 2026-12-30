@@ -4,6 +4,7 @@ export const SMP_GEOMETRY = {
   curve: 24,
   ioGap: 44,
   ioR: 35,
+  jackR: 7,
   junctionGutter: 24,
   junctionR: 13,
   padX: 24,
