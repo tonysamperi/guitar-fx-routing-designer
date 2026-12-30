@@ -219,19 +219,6 @@ module.exports = tseslint.config({
         }
     },
     {
-        files: [
-            "src/app/features/diagram-editor/components/block-card/*.ts",
-            "src/app/features/diagram-editor/components/block-icon/*.ts"
-        ],
-        rules: {
-            "@angular-eslint/component-selector": ["error", {
-                type: "attribute",
-                prefix: "smp",
-                style: "camelCase"
-            }]
-        }
-    },
-    {
         // Everything in this config object targets our HTML files (both external template files,
         // AND inline templates thanks to the processor set in the TypeScript config above)
         files: ['**/*.html'],
