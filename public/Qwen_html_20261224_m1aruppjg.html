@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gilmouring FX — Redesign v2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --paper:#F4F1EA;
+        --ink:#1A120C;
+        --butter:#FDE152;
+        --cobalt:#2340FF;
+        --espresso:#2B1A12;
+        --rust:#E0523C;
+        --moss:#3A6B3F;
+        --plum:#6B3FA0;
+        --canvas:#0E0C0A;
+        --canvas-dot:#1F1B18;
+        --line:#1A120C;
+      }
+      *{box-sizing:border-box;margin:0;padding:0;}
+      body{
+        font-family:'Space Grotesk',sans-serif;
+        background:#DDD8CE;
+        padding:60px;
+        display:flex;flex-direction:column;gap:80px;
+        align-items:flex-start;
+      }
+      .display{font-family:'Archivo Black',sans-serif;letter-spacing:-.02em;}
+      .mono{font-family:'JetBrains Mono',monospace;}
+
+      .label-strip{
+        font-family:'JetBrains Mono',monospace;
+        font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+        color:var(--ink);margin-bottom:14px;
+        display:flex;align-items:center;gap:10px;
+      }
+      .label-strip::before{content:"";width:24px;height:2px;background:var(--ink);}
+      .label-strip::after{content:"";flex:1;height:1px;background:var(--ink);opacity:.2;}
+
+      .frame{
+        background:var(--paper);
+        border:2px solid var(--ink);
+        box-shadow:10px 10px 0 var(--ink);
+        overflow:hidden;position:relative;
+        display:flex;flex-direction:column;
+      }
+      .f-desktop{width:1440px;height:900px;}
+      .f-tablet-l{width:1024px;height:768px;}
+      .f-tablet-p{width:768px;height:1024px;}
+      .f-mobile{width:390px;height:844px;}
+
+      /* ===== HEADER ===== */
+      .hdr{
+        display:flex;align-items:stretch;
+        border-bottom:2px solid var(--ink);
+        background:var(--paper);
+        min-height:72px;
+      }
+      .hdr .mark{
+        background:var(--butter);
+        border-right:2px solid var(--ink);
+        padding:0 20px;display:flex;align-items:center;gap:12px;
+      }
+      .hdr .mark .glyph{
+        width:34px;height:34px;background:var(--ink);color:var(--butter);
+        display:flex;align-items:center;justify-content:center;
+        font-family:'Archivo Black';font-size:14px;
+        transform:rotate(-6deg);
+      }
+      .hdr .mark .name{font-family:'Archivo Black';font-size:15px;letter-spacing:-.02em;color:var(--ink);}
+      .hdr .mark .sub{font-family:'JetBrains Mono';font-size:10px;color:var(--ink);opacity:.6;}
+      .hdr .mid{flex:1;display:flex;align-items:center;padding:0 24px;gap:18px;}
+      .hdr .mid .issue{
+        font-family:'Archivo Black';font-size:34px;line-height:1;color:var(--ink);
+      }
+      .hdr .mid .issue small{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;display:block;margin-top:4px;opacity:.6;}
+      .hdr .mid .proj{
+        font-family:'JetBrains Mono';font-size:12px;
+        border:1.5px solid var(--ink);padding:4px 10px;
+        background:var(--paper);
+      }
+      .hdr .mid .proj::before{content:"● ";color:var(--rust);}
+      .hdr .acts{display:flex;align-items:stretch;}
+      .hdr .acts button{
+        font-family:'Space Grotesk';font-weight:700;font-size:13px;
+        border:none;border-left:2px solid var(--ink);
+        padding:0 20px;cursor:pointer;background:var(--paper);color:var(--ink);
+        display:flex;align-items:center;gap:6px;
+      }
+      .hdr .acts button:hover{background:var(--ink);color:var(--butter);}
+      .hdr .acts button.cta{background:var(--cobalt);color:#fff;}
+      .hdr .acts button.cta:hover{background:var(--ink);}
+      .hdr .acts button.ghost{background:var(--butter);}
+      .hdr .acts button.ghost:hover{background:var(--ink);color:var(--butter);}
+
+      /* ===== TOOLBAR ===== */
+      .tools{
+        position:absolute;top:88px;left:24px;z-index:6;
+        display:flex;gap:0;border:2px solid var(--ink);
+        background:var(--paper);box-shadow:4px 4px 0 var(--ink);
+      }
+      .tools button{
+        border:none;background:transparent;font-family:'JetBrains Mono';
+        font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+        padding:10px 16px;cursor:pointer;color:var(--ink);
+        border-right:2px solid var(--ink);
+      }
+      .tools button:last-child{border-right:none;}
+      .tools button:hover{background:var(--ink);color:var(--butter);}
+      .tools button.on{background:var(--cobalt);color:#fff;}
+
+      /* ===== CANVAS ===== */
+      .canvas{
+        flex:1;position:relative;background:var(--canvas);
+        background-image:radial-gradient(var(--canvas-dot) 1.2px,transparent 1.2px);
+        background-size:16px 16px;
+        display:flex;align-items:center;justify-content:center;
+        overflow:hidden;
+      }
+      .canvas::before{
+        content:"";position:absolute;inset:16px;
+        border:1px dashed rgba(253,225,82,.15);
+        pointer-events:none;
+      }
+      .canvas .stamp{
+        position:absolute;top:24px;right:24px;
+        font-family:'Archivo Black';font-size:120px;line-height:1;
+        color:transparent;-webkit-text-stroke:2px rgba(253,225,82,.12);
+        pointer-events:none;user-select:none;
+      }
+      .canvas .stamp small{
+        display:block;font-family:'JetBrains Mono';font-size:11px;
+        letter-spacing:.2em;color:rgba(253,225,82,.35);
+        -webkit-text-stroke:0;margin-top:8px;text-align:right;
+      }
+
+      /* ===== CHAIN / PEDALS ===== */
+      .chain{display:flex;align-items:center;gap:0;position:relative;z-index:2;}
+      .jack{
+        width:14px;height:14px;border-radius:50%;
+        background:var(--butter);border:2px solid var(--ink);
+        flex-shrink:0;position:relative;
+      }
+      .cable{
+        height:3px;width:44px;position:relative;flex-shrink:0;
+        background:linear-gradient(90deg,var(--butter),var(--butter));
+        border-radius:2px;
+      }
+      .cable::after{
+        content:"";position:absolute;inset:0;
+        background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.35) 6px 7px);
+      }
+      .pedal{
+        width:92px;height:128px;
+        background:var(--paper);
+        border:2px solid var(--ink);
+        box-shadow:5px 5px 0 rgba(0,0,0,.5);
+        display:flex;flex-direction:column;
+        padding:8px 8px 10px;gap:4px;
+        position:relative;flex-shrink:0;cursor:pointer;
+        transition:transform .15s;
+      }
+      .pedal:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(0,0,0,.5);}
+      .pedal.sel{
+        background:var(--butter);
+        box-shadow:5px 5px 0 var(--cobalt),0 0 0 3px var(--cobalt);
+      }
+      .pedal .top{
+        display:flex;justify-content:space-between;align-items:center;
+      }
+      .pedal .led{
+        width:10px;height:10px;border-radius:50%;
+        border:1.5px solid var(--ink);background:var(--ink);
+      }
+      .pedal.on .led{background:var(--rust);box-shadow:0 0 6px var(--rust);}
+      .pedal .cat{
+        font-family:'JetBrains Mono';font-size:8px;
+        letter-spacing:.1em;text-transform:uppercase;
+        color:var(--ink);opacity:.6;
+      }
+      .pedal .face{
+        flex:1;display:flex;align-items:center;justify-content:center;
+        border:1.5px solid var(--ink);background:var(--ink);
+        margin:2px 0;
+      }
+      .pedal .face svg{width:26px;height:26px;stroke:var(--butter);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+      .pedal.sel .face{background:var(--espresso);}
+      .pedal .nm{
+        font-family:'Archivo Black';font-size:13px;
+        color:var(--ink);text-align:center;line-height:1.1;
+      }
+      .pedal .knobs{display:flex;justify-content:center;gap:5px;margin-top:2px;}
+      .pedal .knobs i{
+        width:9px;height:9px;border-radius:50%;
+        border:1.5px solid var(--ink);background:var(--paper);
+        position:relative;
+      }
+      .pedal .knobs i::after{
+        content:"";position:absolute;top:1px;left:50%;
+        width:1.5px;height:3px;background:var(--ink);transform:translateX(-50%) rotate(30deg);
+      }
+      .pedal .tag{
+        position:absolute;top:-10px;left:-8px;
+        background:var(--rust);color:#fff;
+        font-family:'JetBrains Mono';font-size:9px;font-weight:700;
+        padding:2px 6px;border:1.5px solid var(--ink);
+        transform:rotate(-4deg);
+      }
+      .terminal{
+        width:58px;height:58px;border-radius:50%;
+        border:2px solid var(--butter);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        color:var(--butter);flex-shrink:0;position:relative;
+      }
+      .terminal svg{width:22px;height:22px;stroke:var(--butter);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+      .terminal .tl{font-family:'Archivo Black';font-size:10px;margin-top:2px;letter-spacing:.1em;}
+      .terminal.in{border-color:var(--moss);} .terminal.in svg,.terminal.in .tl{stroke:var(--moss);color:var(--moss);}
+      .terminal.out{border-color:var(--plum);} .terminal.out svg,.terminal.out .tl{stroke:var(--plum);color:var(--plum);}
+
+      /* ===== ZOOM ===== */
+      .zoom{
+        position:absolute;bottom:20px;right:20px;z-index:5;
+        display:flex;border:2px solid var(--butter);
+        background:var(--canvas);
+      }
+      .zoom button{
+        border:none;background:transparent;color:var(--butter);
+        width:36px;height:36px;cursor:pointer;font-family:'JetBrains Mono';font-size:16px;
+      }
+      .zoom button:hover{background:var(--butter);color:var(--ink);}
+      .zoom .lv{
+        color:var(--butter);font-family:'JetBrains Mono';font-size:12px;
+        padding:0 10px;display:flex;align-items:center;
+        border-left:2px solid var(--butter);border-right:2px solid var(--butter);
+      }
+
+      /* ===== PANEL (floating, editorial) ===== */
+      .panel{
+        position:absolute;width:340px;z-index:10;
+        background:var(--paper);border:2px solid var(--ink);
+        box-shadow:10px 10px 0 var(--ink);
+        display:flex;flex-direction:column;
+      }
+      .panel .ph{
+        background:var(--cobalt);color:#fff;
+        padding:14px 16px;display:flex;align-items:center;gap:12px;
+        border-bottom:2px solid var(--ink);
+      }
+      .panel .ph .badge{
+        width:38px;height:38px;background:var(--butter);color:var(--ink);
+        border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;
+        font-family:'Archivo Black';font-size:16px;
+      }
+      .panel .ph .t{flex:1;}
+      .panel .ph .t h3{font-family:'Archivo Black';font-size:16px;letter-spacing:-.01em;}
+      .panel .ph .t p{font-family:'JetBrains Mono';font-size:10px;opacity:.85;margin-top:2px;letter-spacing:.08em;}
+      .panel .ph .x{
+        background:transparent;border:2px solid #fff;color:#fff;
+        width:28px;height:28px;cursor:pointer;font-size:14px;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .panel .ph .x:hover{background:#fff;color:var(--cobalt);}
+      .panel .pb{padding:16px;display:flex;flex-direction:column;gap:14px;}
+      .panel .pb .row{display:flex;justify-content:space-between;align-items:center;}
+      .panel .pb .row .k{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.7;}
+      .panel .pb .row .v{font-family:'Space Grotesk';font-weight:700;font-size:14px;color:var(--ink);}
+      .panel .pb .field label{
+        display:block;font-family:'JetBrains Mono';font-size:10px;
+        letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.7;margin-bottom:5px;
+      }
+      .panel .pb .field input,.panel .pb .field textarea{
+        width:100%;border:2px solid var(--ink);background:#fff;
+        font-family:'Space Grotesk';font-size:14px;font-weight:500;color:var(--ink);
+        padding:8px 10px;
+      }
+      .panel .pb .field textarea{height:64px;resize:none;font-family:'JetBrains Mono';font-size:12px;}
+      .panel .pb .field input:focus,.panel .pb .field textarea:focus{outline:none;background:var(--butter);}
+      .seg{display:flex;border:2px solid var(--ink);width:fit-content;}
+      .seg button{
+        border:none;background:var(--paper);font-family:'JetBrains Mono';
+        font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+        padding:7px 16px;cursor:pointer;color:var(--ink);
+        border-right:2px solid var(--ink);
+      }
+      .seg button:last-child{border-right:none;}
+      .seg button.on{background:var(--cobalt);color:#fff;}
+      .chk{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk';font-weight:700;font-size:13px;cursor:pointer;}
+      .chk .b{width:18px;height:18px;border:2px solid var(--ink);background:#fff;}
+      .chk .b.on{background:var(--rust);}
+      .panel .pf{
+        border-top:2px solid var(--ink);padding:12px 16px;
+        display:flex;gap:8px;background:var(--paper);
+      }
+      .panel .pf button{
+        flex:1;border:2px solid var(--ink);background:var(--paper);
+        font-family:'Space Grotesk';font-weight:700;font-size:12px;
+        padding:9px;cursor:pointer;color:var(--ink);
+      }
+      .panel .pf button:hover{background:var(--ink);color:var(--butter);}
+      .panel .pf button.del{background:var(--rust);color:#fff;}
+      .panel .pf button.del:hover{background:var(--ink);}
+
+      /* ===== FOOTER ===== */
+      .ftr{
+        border-top:2px solid var(--ink);background:var(--paper);
+        display:flex;align-items:stretch;min-height:36px;
+        font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+      }
+      .ftr > div{padding:0 14px;display:flex;align-items:center;border-right:2px solid var(--ink);}
+      .ftr > div:last-child{border-right:none;margin-left:auto;}
+      .ftr .dot{width:8px;height:8px;background:var(--rust);border-radius:50%;margin-right:8px;}
+      .ftr .count{background:var(--butter);font-family:'Archivo Black';font-size:11px;padding:0 12px;}
+
+      /* ===== BOTTOM SHEET — CORRETTO (matcha lo stile editoriale del panel) ===== */
+      .ovl{position:absolute;inset:0;background:rgba(14,12,10,.6);z-index:8;}
+      .sheet{
+        position:absolute;left:0;right:0;bottom:0;z-index:9;
+        background:var(--paper);border-top:2px solid var(--ink);
+        max-height:92%;display:flex;flex-direction:column;
+      }
+      .sheet .grab{
+        width:48px;height:4px;background:var(--ink);margin:10px auto;
+        border-radius:2px;
+      }
+      .sheet .ph{
+        background:var(--cobalt);color:#fff;
+        padding:14px 16px;display:flex;align-items:center;gap:12px;
+        border-bottom:2px solid var(--ink);
+      }
+      .sheet .ph .badge{
+        width:38px;height:38px;background:var(--butter);color:var(--ink);
+        border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;
+        font-family:'Archivo Black';font-size:16px;flex-shrink:0;
+      }
+      .sheet .ph .t{flex:1;}
+      .sheet .ph .t h3{font-family:'Archivo Black';font-size:16px;letter-spacing:-.01em;}
+      .sheet .ph .t p{font-family:'JetBrains Mono';font-size:10px;opacity:.85;margin-top:2px;letter-spacing:.08em;}
+      .sheet .ph .x{
+        background:transparent;border:2px solid #fff;color:#fff;
+        width:28px;height:28px;cursor:pointer;font-size:14px;
+        display:flex;align-items:center;justify-content:center;flex-shrink:0;
+      }
+      .sheet .ph .x:hover{background:#fff;color:var(--cobalt);}
+      .sheet .pb{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+      .sheet .pb .row{display:flex;justify-content:space-between;align-items:center;}
+      .sheet .pb .row .k{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.7;}
+      .sheet .pb .row .v{font-family:'Space Grotesk';font-weight:700;font-size:14px;color:var(--ink);}
+      .sheet .pb .field label{
+        display:block;font-family:'JetBrains Mono';font-size:10px;
+        letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.7;margin-bottom:5px;
+      }
+      .sheet .pb .field input,.sheet .pb .field textarea{
+        width:100%;border:2px solid var(--ink);background:#fff;
+        font-family:'Space Grotesk';font-size:14px;font-weight:500;color:var(--ink);
+        padding:8px 10px;
+      }
+      .sheet .pb .field textarea{height:64px;resize:none;font-family:'JetBrains Mono';font-size:12px;}
+      .sheet .pb .field input:focus,.sheet .pb .field textarea:focus{outline:none;background:var(--butter);}
+      .sheet .seg{display:flex;border:2px solid var(--ink);width:fit-content;}
+      .sheet .seg button{
+        border:none;background:var(--paper);font-family:'JetBrains Mono';
+        font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+        padding:7px 16px;cursor:pointer;color:var(--ink);
+        border-right:2px solid var(--ink);
+      }
+      .sheet .seg button:last-child{border-right:none;}
+      .sheet .seg button.on{background:var(--cobalt);color:#fff;}
+      .sheet .chk{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk';font-weight:700;font-size:13px;cursor:pointer;}
+      .sheet .chk .b{width:18px;height:18px;border:2px solid var(--ink);background:#fff;}
+      .sheet .chk .b.on{background:var(--rust);}
+      .sheet .pf{
+        border-top:2px solid var(--ink);padding:12px 16px;
+        display:flex;gap:8px;background:var(--paper);
+      }
+      .sheet .pf button{
+        flex:1;border:2px solid var(--ink);background:var(--paper);
+        font-family:'Space Grotesk';font-weight:700;font-size:12px;
+        padding:9px;cursor:pointer;color:var(--ink);
+      }
+      .sheet .pf button:hover{background:var(--ink);color:var(--butter);}
+      .sheet .pf button.del{background:var(--rust);color:#fff;}
+      .sheet .pf button.del:hover{background:var(--ink);}
+
+      /* ===== MOBILE ===== */
+      .f-mobile .hdr{min-height:56px;}
+      .f-mobile .hdr .mark{padding:0 14px;}
+      .f-mobile .hdr .mark .name{font-size:12px;}
+      .f-mobile .hdr .mark .sub{display:none;}
+      .f-mobile .hdr .mid{padding:0 14px;}
+      .f-mobile .hdr .mid .issue{font-size:24px;}
+      .f-mobile .hdr .mid .proj{display:none;}
+      .f-mobile .burger{
+        border-left:2px solid var(--ink);width:48px;display:flex;
+        flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
+      }
+      .f-mobile .burger span{width:18px;height:2px;background:var(--ink);}
+      .f-mobile .pedal{width:70px;height:100px;padding:6px;}
+      .f-mobile .pedal .face svg{width:20px;height:20px;}
+      .f-mobile .pedal .nm{font-size:10px;}
+      .f-mobile .pedal .knobs i{width:7px;height:7px;}
+      .f-mobile .terminal{width:46px;height:46px;}
+      .f-mobile .terminal svg{width:16px;height:16px;}
+      .f-mobile .cable{width:20px;}
+      .f-mobile .jack{width:10px;height:10px;}
+      .f-mobile .canvas .stamp{font-size:70px;top:12px;right:12px;}
+      .f-mobile .tools{top:68px;left:12px;}
+      .f-mobile .tools button{padding:8px 10px;font-size:10px;}
+
+      /* ===== TABLET PORTRAIT ===== */
+      .f-tablet-p .pedal{width:78px;height:112px;}
+      .f-tablet-p .pedal .nm{font-size:11px;}
+      .f-tablet-p .cable{width:28px;}
+      .f-tablet-p .canvas .stamp{font-size:90px;}
+
+      /* ===== TABLET LANDSCAPE ===== */
+      .f-tablet-l .hdr{min-height:64px;}
+      .f-tablet-l .hdr .mid .issue{font-size:28px;}
+      .f-tablet-l .panel{width:300px;}
+      .f-tablet-l .pedal{width:84px;height:118px;}
+    </style>
+  </head>
+  <body>
+
+    <svg width="0" height="0" style="position:absolute"><defs>
+      <symbol id="i-g" viewBox="0 0 24 24"><path d="M19 4a2 2 0 0 0-3 3l-1 1-1-1-7 7a3 3 0 0 0 4 4l7-7 1 1 1-1a2 2 0 0 0-3-3z"/><circle cx="7" cy="17" r="1.5"/></symbol>
+      <symbol id="i-p" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v3a5 5 0 0 1-10 0zM12 15v6"/></symbol>
+      <symbol id="i-c" viewBox="0 0 24 24"><path d="M3 18l5-6 4 3 8-10M3 6h18"/></symbol>
+      <symbol id="i-d" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M9 7h6"/></symbol>
+      <symbol id="i-m" viewBox="0 0 24 24"><path d="M2 12c2-5 4 5 6 0s4 5 6 0 4 5 6 0"/></symbol>
+      <symbol id="i-a" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M7 8h10"/></symbol>
+      <symbol id="i-y" viewBox="0 0 24 24"><path d="M5 12h2M9 8v8M13 6v12M17 9v6M21 11h1"/></symbol>
+      <symbol id="i-r" viewBox="0 0 24 24"><path d="M12 3v18M8 7c-2 2-2 8 0 10M5 5c-3 3-3 11 0 14M16 7c2 2 2 8 0 10M19 5c3 3 3 11 0 14"/></symbol>
+    </defs></svg>
+
+    <!-- ========== DESKTOP ========== -->
+    <div>
+      <div class="label-strip">01 — Desktop · 1440×900</div>
+      <div class="frame f-desktop">
+        <header class="hdr">
+          <div class="mark">
+            <div class="glyph">GF</div>
+            <div><div class="name">GILMOURING</div><div class="sub">FX ROUTING</div></div>
+          </div>
+          <div class="mid">
+            <div class="issue">01<small>OF 03 · PATH</small></div>
+            <div class="proj">Gilmouring</div>
+          </div>
+          <div class="acts">
+            <button class="cta">+ PATH</button>
+            <button>NEW</button>
+            <button>MY CHAINS</button>
+            <button>IMPORT</button>
+            <button class="ghost">EXPORT ▾</button>
+          </div>
+        </header>
+
+        <div class="tools">
+          <button>↶ UNDO</button>
+          <button>↷ REDO</button>
+          <button class="on">◉ SNAP</button>
+          <button>⊞ GRID</button>
+        </div>
+
+        <div class="canvas">
+          <div class="stamp">01<small>PATH 01 — MAIN BOARD</small></div>
+          <div class="chain">
+            <div class="terminal in"><svg><use href="#i-g"/></svg><span class="tl">IN</span></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DYN</span></div><div class="face"><svg><use href="#i-c"/></svg></div><div class="nm">SP COMP</div><div class="knobs"><i></i><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><span class="tag">FUZZ</span><div class="top"><span class="led"></span><span class="cat">DIST</span></div><div class="face"><svg><use href="#i-d"/></svg></div><div class="nm">BIG MUFF</div><div class="knobs"><i></i><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">MOD</span></div><div class="face"><svg><use href="#i-m"/></svg></div><div class="nm">CE-2W</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal sel on"><span class="tag">EDIT</span><div class="top"><span class="led"></span><span class="cat">AMP</span></div><div class="face"><svg><use href="#i-a"/></svg></div><div class="nm">IR-2</div><div class="knobs"><i></i><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DLY</span></div><div class="face"><svg><use href="#i-y"/></svg></div><div class="nm">DD-500</div><div class="knobs"><i></i><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">RVB</span></div><div class="face"><svg><use href="#i-r"/></svg></div><div class="nm">SLÖ</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="terminal out"><svg><use href="#i-p"/></svg><span class="tl">OUT</span></div>
+          </div>
+
+          <div class="zoom"><button>−</button><span class="lv">100%</span><button>+</button></div>
+
+          <aside class="panel" style="right:32px;top:100px;">
+            <div class="ph">
+              <div class="badge">A</div>
+              <div class="t"><h3>AMP + CAB</h3><p>PROCESSING BLOCK · 04/07</p></div>
+              <button class="x">✕</button>
+            </div>
+            <div class="pb">
+              <div class="row"><span class="k">Status</span><span class="v" style="color:var(--moss);">● ACTIVE</span></div>
+              <div class="field"><label>Label</label><input value="IR-2"/></div>
+              <div class="field"><label>Model</label><input placeholder="5150 / G12-75"/></div>
+              <div class="field"><label>Notes</label><textarea></textarea></div>
+              <div class="field"><label>Signal</label>
+                <div class="seg"><button class="on">MONO</button><button>STEREO</button></div>
+              </div>
+              <label class="chk"><span class="b"></span> BYPASSED</label>
+            </div>
+            <div class="pf">
+              <button>CHANGE…</button>
+              <button>DUPLICATE</button>
+              <button class="del">REMOVE</button>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="ftr">
+          <div><span class="dot"></span> EDITING</div>
+          <div>87 NODES · 3 PATHS</div>
+          <div>SNAP ON</div>
+          <div class="count">v1.1.0</div>
+          <div>© GILMOURING</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ========== TABLET LANDSCAPE ========== -->
+    <div>
+      <div class="label-strip">02 — Tablet Landscape · 1024×768</div>
+      <div class="frame f-tablet-l">
+        <header class="hdr">
+          <div class="mark"><div class="glyph">GF</div><div><div class="name">GILMOURING</div><div class="sub">FX ROUTING</div></div></div>
+          <div class="mid"><div class="issue">01<small>OF 03</small></div><div class="proj">Gilmouring</div></div>
+          <div class="acts"><button class="cta">+ PATH</button><button>NEW</button><button>IMPORT</button><button class="ghost">EXPORT ▾</button></div>
+        </header>
+        <div class="tools"><button>↶</button><button>↷</button><button class="on">◉</button><button>⊞</button></div>
+        <div class="canvas">
+          <div class="stamp">01<small>PATH 01</small></div>
+          <div class="chain">
+            <div class="terminal in"><svg><use href="#i-g"/></svg><span class="tl">IN</span></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DYN</span></div><div class="face"><svg><use href="#i-c"/></svg></div><div class="nm">SP COMP</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DIST</span></div><div class="face"><svg><use href="#i-d"/></svg></div><div class="nm">BIG MUFF</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">MOD</span></div><div class="face"><svg><use href="#i-m"/></svg></div><div class="nm">CE-2W</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal sel on"><span class="tag">EDIT</span><div class="top"><span class="led"></span><span class="cat">AMP</span></div><div class="face"><svg><use href="#i-a"/></svg></div><div class="nm">IR-2</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DLY</span></div><div class="face"><svg><use href="#i-y"/></svg></div><div class="nm">DD-500</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="terminal out"><svg><use href="#i-p"/></svg><span class="tl">OUT</span></div>
+          </div>
+          <div class="zoom"><button>−</button><span class="lv">100%</span><button>+</button></div>
+          <aside class="panel" style="right:20px;top:88px;">
+            <div class="ph"><div class="badge">A</div><div class="t"><h3>AMP + CAB</h3><p>BLOCK 04/07</p></div><button class="x">✕</button></div>
+            <div class="pb">
+              <div class="field"><label>Label</label><input value="IR-2"/></div>
+              <div class="field"><label>Model</label><input/></div>
+              <div class="field"><label>Signal</label><div class="seg"><button class="on">MONO</button><button>STEREO</button></div></div>
+              <label class="chk"><span class="b"></span> BYPASSED</label>
+            </div>
+            <div class="pf"><button>DUPLICATE</button><button class="del">REMOVE</button></div>
+          </aside>
+        </div>
+        <footer class="ftr"><div><span class="dot"></span> EDITING</div><div>87 NODES</div><div class="count">v1.1.0</div></footer>
+      </div>
+    </div>
+
+    <!-- ========== TABLET PORTRAIT ========== -->
+    <div>
+      <div class="label-strip">03 — Tablet Portrait · 768×1024</div>
+      <div class="frame f-tablet-p">
+        <header class="hdr">
+          <div class="mark"><div class="glyph">GF</div><div><div class="name">GILMOURING</div><div class="sub">FX ROUTING</div></div></div>
+          <div class="mid"><div class="issue">01<small>OF 03</small></div></div>
+          <div class="acts"><button class="cta">+ PATH</button><button>⋮</button></div>
+        </header>
+        <div class="tools"><button>↶ UNDO</button><button>↷ REDO</button><button class="on">◉</button></div>
+        <div class="canvas">
+          <div class="stamp">01<small>PATH 01</small></div>
+          <div class="chain">
+            <div class="terminal in"><svg><use href="#i-g"/></svg><span class="tl">IN</span></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DYN</span></div><div class="face"><svg><use href="#i-c"/></svg></div><div class="nm">SP COMP</div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DIST</span></div><div class="face"><svg><use href="#i-d"/></svg></div><div class="nm">BIG MUFF</div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">MOD</span></div><div class="face"><svg><use href="#i-m"/></svg></div><div class="nm">CE-2W</div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal sel on"><span class="tag">EDIT</span><div class="top"><span class="led"></span><span class="cat">AMP</span></div><div class="face"><svg><use href="#i-a"/></svg></div><div class="nm">IR-2</div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">DLY</span></div><div class="face"><svg><use href="#i-y"/></svg></div><div class="nm">DD-500</div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span><span class="cat">RVB</span></div><div class="face"><svg><use href="#i-r"/></svg></div><div class="nm">SLÖ</div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="terminal out"><svg><use href="#i-p"/></svg><span class="tl">OUT</span></div>
+          </div>
+          <div class="zoom"><button>−</button><span class="lv">100%</span><button>+</button></div>
+          <div class="ovl"></div>
+          <aside class="sheet">
+            <div class="grab"></div>
+            <div class="ph"><div class="badge">A</div><div class="t"><h3>AMP + CAB</h3><p>PROCESSING BLOCK · 04/07</p></div><button class="x">✕</button></div>
+            <div class="pb">
+              <div class="row"><span class="k">Status</span><span class="v" style="color:var(--moss);">● ACTIVE</span></div>
+              <div class="field"><label>Label</label><input value="IR-2"/></div>
+              <div class="field"><label>Model</label><input/></div>
+              <div class="field"><label>Notes</label><textarea></textarea></div>
+              <div class="field"><label>Signal</label><div class="seg"><button class="on">MONO</button><button>STEREO</button></div></div>
+              <label class="chk"><span class="b"></span> BYPASSED</label>
+            </div>
+            <div class="pf"><button>CHANGE…</button><button>DUPLICATE</button><button class="del">REMOVE</button></div>
+          </aside>
+        </div>
+        <footer class="ftr"><div><span class="dot"></span> EDITING</div><div class="count">v1.1.0</div></footer>
+      </div>
+    </div>
+
+    <!-- ========== MOBILE ========== -->
+    <div>
+      <div class="label-strip">04 — Mobile Portrait · 390×844</div>
+      <div class="frame f-mobile">
+        <header class="hdr">
+          <div class="mark"><div class="glyph">GF</div><div><div class="name">GILMOURING</div></div></div>
+          <div class="mid"><div class="issue">01<small>OF 03</small></div></div>
+          <div class="burger"><span></span><span></span><span></span></div>
+        </header>
+        <div class="tools"><button>↶</button><button>↷</button><button class="on">◉</button></div>
+        <div class="canvas">
+          <div class="stamp">01</div>
+          <div class="chain">
+            <div class="terminal in"><svg><use href="#i-g"/></svg><span class="tl">IN</span></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span></div><div class="face"><svg><use href="#i-c"/></svg></div><div class="nm">SP</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span></div><div class="face"><svg><use href="#i-d"/></svg></div><div class="nm">MUFF</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span></div><div class="face"><svg><use href="#i-m"/></svg></div><div class="nm">CE-2W</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal sel on"><span class="tag">EDIT</span><div class="top"><span class="led"></span></div><div class="face"><svg><use href="#i-a"/></svg></div><div class="nm">IR-2</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span></div><div class="face"><svg><use href="#i-y"/></svg></div><div class="nm">DD</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="pedal on"><div class="top"><span class="led"></span></div><div class="face"><svg><use href="#i-r"/></svg></div><div class="nm">SLÖ</div><div class="knobs"><i></i><i></i></div></div>
+            <div class="jack"></div><div class="cable"></div><div class="jack"></div>
+            <div class="terminal out"><svg><use href="#i-p"/></svg><span class="tl">OUT</span></div>
+          </div>
+          <div class="zoom"><button>−</button><span class="lv">100%</span><button>+</button></div>
+          <div class="ovl"></div>
+          <aside class="sheet">
+            <div class="grab"></div>
+            <div class="ph"><div class="badge">A</div><div class="t"><h3>AMP + CAB</h3><p>04/07</p></div><button class="x">✕</button></div>
+            <div class="pb">
+              <div class="row"><span class="k">Status</span><span class="v" style="color:var(--moss);">● ACTIVE</span></div>
+              <div class="field"><label>Label</label><input value="IR-2"/></div>
+              <div class="field"><label>Model</label><input/></div>
+              <div class="field"><label>Notes</label><textarea></textarea></div>
+              <div class="field"><label>Signal</label><div class="seg"><button class="on">MONO</button><button>STEREO</button></div></div>
+              <label class="chk"><span class="b"></span> BYPASSED</label>
+            </div>
+            <div class="pf"><button>CHANGE…</button><button>DUPLICATE</button><button class="del">REMOVE</button></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
