@@ -9,6 +9,7 @@ import { SMP_GEOMETRY } from '../../shared/layout/smp-layout';
 /** One node: a processing tile or a circular I/O node, centred on (x, y). Presentation attributes only (export-safe). */
 @Component({
   host: {
+    '[attr.filter]': 'selected() && !ghost() && !isIo() ? "drop-shadow(5px 5px 0 #2340FF)" : null',
     '[attr.opacity]': 'opacity()',
     '[attr.pointer-events]': 'ghost() ? "none" : null',
     '[attr.transform]': 'transform()',

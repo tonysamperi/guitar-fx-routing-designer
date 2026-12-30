@@ -6,9 +6,22 @@ import { SMP_GEOMETRY } from '../../shared/layout/smp-layout';
 
 describe('SmpBlockCardComponent', () => {
   it.each([
-    { outerStroke: '#1A120C', selected: !1 },
-    { outerStroke: '#2340FF', selected: !0 },
-  ])('keeps the category outline on the icon face when selected=$selected', async ({ outerStroke, selected }) => {
+    { bodyFill: '#F4F1EA', faceFill: '#1A120C', filter: null, ring: null, selected: !1 },
+    {
+      bodyFill: '#FDE152',
+      faceFill: '#2B1A12',
+      filter: 'drop-shadow(5px 5px 0 #2340FF)',
+      ring: {
+        height: `${SMP_GEOMETRY.cardH + 3}`,
+        stroke: '#2340FF',
+        strokeWidth: '3',
+        width: `${SMP_GEOMETRY.cardW + 3}`,
+        x: `${-SMP_GEOMETRY.cardW / 2 - 1.5}`,
+        y: `${-SMP_GEOMETRY.cardH / 2 - 1.5}`,
+      },
+      selected: !0,
+    },
+  ])('renders the Figma tile state with selected=$selected', async ({ bodyFill, faceFill, filter, ring, selected }) => {
     await TestBed.configureTestingModule({ imports: [SmpBlockCardComponent] }).compileComponents();
     const fixture: ComponentFixture<SmpBlockCardComponent> = TestBed.createComponent(SmpBlockCardComponent);
     fixture.componentRef.setInput('block', SmpBlockRegistry.createBlock('fx:dynamics'));
@@ -18,12 +31,25 @@ describe('SmpBlockCardComponent', () => {
     fixture.detectChanges();
 
     const rects = fixture.nativeElement.querySelectorAll('rect') as NodeListOf<SVGRectElement>;
+    const body = rects.item(0);
+    const iconFace = rects.item(1);
+    const selectionRing = fixture.nativeElement.querySelector('rect[data-ui]') as SVGRectElement | null;
 
-    expect(rects.item(0).getAttribute('stroke')).toBe(outerStroke);
-    expect(rects.item(1).getAttribute('stroke')).toBe('#FFD23F');
-    expect(rects.item(1).getAttribute('x')).toBe('-42');
-    expect(rects.item(1).getAttribute('width')).toBe('80');
-    expect(rects.item(1).getAttribute('stroke-width')).toBe('4');
+    expect(body.getAttribute('fill')).toBe(bodyFill);
+    expect(body.getAttribute('stroke')).toBe('#1A120C');
+    expect(iconFace.getAttribute('fill')).toBe(faceFill);
+    expect(iconFace.getAttribute('stroke')).toBe('#FFD23F');
+    expect(iconFace.getAttribute('x')).toBe('-42');
+    expect(iconFace.getAttribute('width')).toBe('80');
+    expect(iconFace.getAttribute('stroke-width')).toBe('4');
+    expect(fixture.nativeElement.getAttribute('filter')).toBe(filter);
+    expect(selectionRing?.getAttribute('x')).toBe(ring?.x);
+    expect(selectionRing?.getAttribute('y')).toBe(ring?.y);
+    expect(selectionRing?.getAttribute('width')).toBe(ring?.width);
+    expect(selectionRing?.getAttribute('height')).toBe(ring?.height);
+    expect(selectionRing?.getAttribute('stroke')).toBe(ring?.stroke);
+    expect(selectionRing?.getAttribute('stroke-width')).toBe(ring?.strokeWidth);
+    expect(selectionRing?.hasAttribute('stroke-dasharray') ?? !1).toBe(!1);
   });
 
   it.each([
