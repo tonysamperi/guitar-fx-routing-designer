@@ -35,6 +35,10 @@ export class SmpBlockCardComponent {
 
   readonly ghost = input(!1);
 
+  readonly ioIconOffset = -(this.geometry.ioR * 28.6682) / 27.4182;
+
+  readonly ioIconSize = (this.geometry.ioR * 58) / 27.4182;
+
   readonly isIo = computed(() => this.def().kind !== SmpBlockKinds.Process);
 
   readonly isNone = computed(() => this.def().id === 'in:none');

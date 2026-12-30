@@ -6,7 +6,7 @@
     stroke-width="2.5"
     [attr.stroke-dasharray]="isNone() ? '5 4' : null"
   />
-  <svg:g smpIcon [icon]="def().icon" [size]="24" [x]="-12" [y]="-12" [color]="color()" />
+  <svg:g smpIcon [icon]="def().icon" [size]="ioIconSize" [x]="ioIconOffset" [y]="ioIconOffset" [color]="color()" />
   <svg:text
     y="46"
     text-anchor="middle"
@@ -26,7 +26,7 @@
     [attr.height]="geometry.cardH"
     rx="2"
     [attr.fill]="selected() ? '#FDE152' : '#F4F1EA'"
-    [attr.stroke]="selected() ? '#2340FF' : color()"
+    [attr.stroke]="selected() ? '#2340FF' : '#1A120C'"
     stroke-width="2"
   />
   <svg:circle cx="-40" cy="-61" r="5" fill="#E0523C" stroke="#1A120C" stroke-width="1.5" />
@@ -39,7 +39,7 @@
   } @else {
     <svg:circle cx="36" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
   }
-  <svg:rect x="-44" y="-45" width="88" height="68" fill="#1A120C" />
+  <svg:rect x="-42" y="-45" width="80" height="68" rx="4" fill="#1A120C" [attr.stroke]="color()" stroke-width="4" />
   <svg:g smpIcon [icon]="def().icon" [size]="30" [x]="-15" [y]="-26" [color]="color()" />
   <svg:text
     y="43"
