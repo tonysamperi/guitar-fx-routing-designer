@@ -3,6 +3,53 @@
 const circle = (x: number, y: number, r: number): string =>
   `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
 
+const smpIconAssets: Readonly<Record<string, string>> = {
+  'block-amp': '/figma-icons/smp-block-icons.svg#block-amp',
+  'block-cab': '/figma-icons/smp-block-icons.svg#block-cab',
+  'block-combo': '/figma-icons/smp-block-icons.svg#block-combo',
+  'block-delay': '/figma-icons/smp-block-icons.svg#block-delay',
+  'block-distortion': '/figma-icons/smp-block-icons.svg#block-distortion',
+  'block-dynamics': '/figma-icons/smp-block-icons.svg#block-dynamics',
+  'block-eq': '/figma-icons/smp-block-icons.svg#block-eq',
+  'block-filter': '/figma-icons/smp-block-icons.svg#block-filter',
+  'block-impulse-response': '/figma-icons/smp-block-icons.svg#block-impulse-response',
+  'block-looper': '/figma-icons/smp-block-icons.svg#block-looper',
+  'block-merge': '/figma-icons/smp-block-icons.svg#block-merge',
+  'block-modulation': '/figma-icons/smp-block-icons.svg#block-modulation',
+  'block-multi-fx': '/figma-icons/smp-block-icons.svg#block-multi-fx',
+  'block-none': '/figma-icons/smp-block-icons.svg#block-none',
+  'block-pitch-synth': '/figma-icons/smp-block-icons.svg#block-pitch-synth',
+  'block-preamp': '/figma-icons/smp-block-icons.svg#block-preamp',
+  'block-reverb': '/figma-icons/smp-block-icons.svg#block-reverb',
+  'block-send-return': '/figma-icons/smp-block-icons.svg#block-send-return',
+  'block-split-ab': '/figma-icons/smp-block-icons.svg#block-split-ab',
+  'block-split-crossover': '/figma-icons/smp-block-icons.svg#block-split-crossover',
+  'block-split-dynamic': '/figma-icons/smp-block-icons.svg#block-split-dynamic',
+  'block-split-y': '/figma-icons/smp-block-icons.svg#block-split-y',
+  'block-stereo-y': '/figma-icons/smp-block-icons.svg#block-stereo-y',
+  'block-volume-pan': '/figma-icons/smp-block-icons.svg#block-volume-pan',
+  'block-wah': '/figma-icons/smp-block-icons.svg#block-wah',
+  'input-guitar': '/figma-icons/smp-io-icons.svg#input-guitar',
+  'input-line-aux': '/figma-icons/smp-io-icons.svg#input-line-aux',
+  'input-mic': '/figma-icons/smp-io-icons.svg#input-mic',
+  'input-multi': '/figma-icons/smp-io-icons.svg#input-multi',
+  'input-none': '/figma-icons/smp-io-icons.svg#input-none',
+  'input-path': '/figma-icons/smp-io-icons.svg#input-path',
+  'input-return-mono': '/figma-icons/smp-io-icons.svg#input-return-mono',
+  'input-return-stereo': '/figma-icons/smp-io-icons.svg#input-return-stereo',
+  'input-usb': '/figma-icons/smp-io-icons.svg#input-usb',
+  'input-xlr': '/figma-icons/smp-io-icons.svg#input-xlr',
+  'output-multi': '/figma-icons/smp-io-icons.svg#output-multi',
+  'output-none': '/figma-icons/smp-io-icons.svg#output-none',
+  'output-path': '/figma-icons/smp-io-icons.svg#output-path',
+  'output-phones': '/figma-icons/smp-io-icons.svg#output-phones',
+  'output-quarter-inch': '/figma-icons/smp-io-icons.svg#output-quarter-inch',
+  'output-send-mono': '/figma-icons/smp-io-icons.svg#output-send-mono',
+  'output-send-stereo': '/figma-icons/smp-io-icons.svg#output-send-stereo',
+  'output-usb': '/figma-icons/smp-io-icons.svg#output-usb',
+  'output-xlr': '/figma-icons/smp-io-icons.svg#output-xlr',
+};
+
 const smpIcons: Readonly<Record<string, readonly string[]>> = {
   amp: ['M9 7V5h6v2', 'M2 7h20v12H2z', 'M2 11.5h20', circle(6, 9.3, .4), circle(10, 9.3, .4), circle(14, 9.3, .4), circle(18, 9.3, .4), 'M5 15.5h14'],
   aux: ['M11 6l1-3 1 3v5h-2z', 'M11 8.5h2', 'M8 11h8v7H8z', 'M12 18v3'],
@@ -42,6 +89,10 @@ export class SmpIconRegistry {
   // ───────────────────────────────
   // PUBLIC STATIC METHODS
   // ───────────────────────────────
+
+  static iconAsset(key: string): string | undefined {
+    return smpIconAssets[key];
+  }
 
   static iconPaths(key: string): readonly string[] {
     return smpIcons[key] ?? smpIcons['x'];

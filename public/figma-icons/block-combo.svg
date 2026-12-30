@@ -1,0 +1,14 @@
+<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1 9.5C1 7.567 2.567 6 4.5 6H33.5C35.433 6 37 7.567 37 9.5V31.5C37 33.433 35.433 35 33.5 35H4.5C2.567 35 1 33.433 1 31.5V9.5Z" fill="#FF5A4E"/>
+<rect width="14" height="2" transform="translate(12 2)" fill="#F4F1EA"/>
+<rect width="2" height="4" transform="translate(12 2)" fill="#F4F1EA"/>
+<rect width="2" height="4" transform="translate(24 2)" fill="#F4F1EA"/>
+<path d="M6.5 10C6.5 8.89543 7.39543 8 8.5 8C9.60457 8 10.5 8.89543 10.5 10C10.5 11.1046 9.60457 12 8.5 12C7.39543 12 6.5 11.1046 6.5 10Z" fill="#F4F1EA"/>
+<path d="M13.5 10C13.5 8.89543 14.3954 8 15.5 8C16.6046 8 17.5 8.89543 17.5 10C17.5 11.1046 16.6046 12 15.5 12C14.3954 12 13.5 11.1046 13.5 10Z" fill="#F4F1EA"/>
+<path d="M20.5 10C20.5 8.89543 21.3954 8 22.5 8C23.6046 8 24.5 8.89543 24.5 10C24.5 11.1046 23.6046 12 22.5 12C21.3954 12 20.5 11.1046 20.5 10Z" fill="#F4F1EA"/>
+<path d="M27.5 10C27.5 8.89543 28.3954 8 29.5 8C30.6046 8 31.5 8.89543 31.5 10C31.5 11.1046 30.6046 12 29.5 12C28.3954 12 27.5 11.1046 27.5 10Z" fill="#F4F1EA"/>
+<path d="M4.75 15.5C4.75 14.6716 5.42157 14 6.25 14H31.75C32.5784 14 33.25 14.6716 33.25 15.5V31.5C33.25 32.3284 32.5784 33 31.75 33H6.25C5.42157 33 4.75 32.3284 4.75 31.5V15.5Z" fill="#F4F1EA"/>
+<rect width="8.3" height="2.4" transform="translate(6.8501 16.3)" fill="#FF5A4E"/>
+<rect width="2" height="1" transform="translate(6 35)" fill="#F4F1EA"/>
+<rect width="2" height="1" transform="translate(30 35)" fill="#F4F1EA"/>
+</svg>

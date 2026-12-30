@@ -1,5 +1,5 @@
-import { SmpDiagramOperations } from '../diagram/smp-diagram';
-import { SmpBlockInstance, SmpSignalModes } from '../diagram/smp-types';
+import type { SmpBlockInstance } from '../diagram/smp-block-instance.model';
+import { SmpSignalModes } from '../diagram/smp-signal-modes.enum';
 import { SMP_BLOCK_CATALOG } from './smp-catalog';
 import { SmpBlockCategories, SmpBlockDefinition, SmpBlockKinds } from './smp-types';
 import { SmpDefQuery } from './smp-def-query.model';
@@ -7,7 +7,64 @@ import { SmpCreateBlockOptions } from './smp-create-block-options.model';
 export * from './smp-def-query.model';
 export * from './smp-create-block-options.model';
 
-const byId = new Map(SMP_BLOCK_CATALOG.map((d) => [d.id, d] as const));
+const smpLegacyBlockDefinitions: readonly SmpBlockDefinition[] = [
+  {
+    category: SmpBlockCategories.Input,
+    defaultSignal: SmpSignalModes.Stereo,
+    icon: 'input-path',
+    id: 'in:spdif',
+    keywords: ['digital'],
+    kind: SmpBlockKinds.Input,
+    label: 'S/PDIF',
+  },
+  {
+    category: SmpBlockCategories.Input,
+    defaultSignal: SmpSignalModes.Mono,
+    icon: 'input-guitar',
+    id: 'in:variax',
+    keywords: [],
+    kind: SmpBlockKinds.Input,
+    label: 'Variax',
+  },
+  {
+    category: SmpBlockCategories.Input,
+    defaultSignal: SmpSignalModes.Mono,
+    icon: 'input-guitar',
+    id: 'in:variax-magnetics',
+    keywords: ['pickup'],
+    kind: SmpBlockKinds.Input,
+    label: 'Variax Magnetics',
+  },
+  {
+    category: SmpBlockCategories.Output,
+    defaultSignal: SmpSignalModes.Stereo,
+    icon: 'output-path',
+    id: 'out:aes',
+    keywords: ['digital'],
+    kind: SmpBlockKinds.Output,
+    label: 'AES/EBU',
+  },
+  {
+    category: SmpBlockCategories.Output,
+    defaultSignal: SmpSignalModes.Stereo,
+    icon: 'output-path',
+    id: 'out:l6link',
+    keywords: ['digital', 'link'],
+    kind: SmpBlockKinds.Output,
+    label: 'L6 LINK',
+  },
+  {
+    category: SmpBlockCategories.Output,
+    defaultSignal: SmpSignalModes.Stereo,
+    icon: 'output-path',
+    id: 'out:spdif',
+    keywords: ['digital'],
+    kind: SmpBlockKinds.Output,
+    label: 'S/PDIF',
+  },
+];
+
+const byId = new Map([...SMP_BLOCK_CATALOG, ...smpLegacyBlockDefinitions].map((definition) => [definition.id, definition] as const));
 
 export const SMP_KNOWN_DEF_IDS: ReadonlySet<string> = new Set(byId.keys());
 
@@ -34,7 +91,7 @@ export class SmpBlockRegistry {
     const block: SmpBlockInstance = {
       bypassed: options.bypassed ?? !1,
       defId: def.id,
-      id: options.id ?? SmpDiagramOperations.newId('b'),
+      id: options.id ?? SmpBlockRegistry._newId('b'),
       label: options.label ?? def.label,
       signal: options.signal ?? def.defaultSignal,
     };
@@ -72,5 +129,14 @@ export class SmpBlockRegistry {
       }
       return [d.label, d.category, ...(d.keywords ?? [])].some((s) => s.toLowerCase().includes(text));
     });
+  }
+
+  // ───────────────────────────────
+  // PRIVATE STATIC METHODS
+  // ───────────────────────────────
+
+  private static _newId(prefix: string): string {
+    const uuid = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    return `${prefix}_${uuid.replace(/-/g, '').slice(0, 10)}`;
   }
 }

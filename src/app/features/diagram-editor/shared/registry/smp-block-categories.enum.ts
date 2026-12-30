@@ -3,6 +3,7 @@
 export enum SmpBlockCategories {
   Amp = 'amp',
   Cab = 'cab',
+  Combo = 'combo',
   Delay = 'delay',
   Distortion = 'distortion',
   Dynamics = 'dynamics',
@@ -12,6 +13,7 @@ export enum SmpBlockCategories {
   Ir = 'ir',
   Looper = 'looper',
   Modulation = 'modulation',
+  MultiFx = 'multi-fx',
   None = 'none',
   Output = 'output',
   PitchSynth = 'pitch-synth',
