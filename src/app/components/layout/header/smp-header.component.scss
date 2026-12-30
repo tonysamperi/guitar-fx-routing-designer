@@ -18,25 +18,12 @@
   border-right: 2px solid var(--line);
 }
 
-.smp-header__glyph {
+.smp-header__logo {
   width: 34px;
   height: 34px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  background: var(--text);
-  color: var(--color-primary, #FDE152);
-  font-family: 'Archivo Black', sans-serif;
-  font-size: 11px;
-  line-height: 0.95;
-  letter-spacing: 0.02em;
+  object-fit: contain;
   transform: rotate(-6deg);
-}
-
-.smp-header__glyph-line {
-  display: block;
 }
 
 .smp-header__brand-copy {
