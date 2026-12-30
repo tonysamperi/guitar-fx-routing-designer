@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The in-app chan
 - Floating zoom controls and easier board navigation: drag the background or use the middle mouse button to pan, on desktop and touch screens.
 - Duplicating a block now places the copy immediately beside the original in the same lane.
 - Shorter, clearer block labels and a tidier block catalogue, with separate Amp and Cab blocks.
+- Optional tags on block cards, so you can label and identify effects in your chain.
 - Snappier menus: right-clicking another item opens its menu straight away, and one click selects a block even while a menu is open.
 - A new vertical chain view: switch from the blue button beside Undo / Redo to run the signal path top-to-bottom, with spacing, wires and labels adapted to the layout.
 - A full-screen changelog, available from the version badge in the footer.

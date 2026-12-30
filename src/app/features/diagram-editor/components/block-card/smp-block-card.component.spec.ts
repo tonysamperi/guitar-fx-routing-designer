@@ -51,6 +51,24 @@ describe('SmpBlockCardComponent', () => {
     expect(selectionRing?.hasAttribute('stroke-dasharray') ?? !1).toBe(!1);
   });
 
+  it.each([
+    { bypassed: !1, fill: '#E0523C', opacity: null },
+    { bypassed: !0, fill: '#70291E', opacity: '0.4' },
+  ])('renders bypassed state without a strike-through with bypassed=$bypassed', async ({ bypassed, fill, opacity }) => {
+    await TestBed.configureTestingModule({ imports: [SmpBlockCardComponent] }).compileComponents();
+    const fixture: ComponentFixture<SmpBlockCardComponent> = TestBed.createComponent(SmpBlockCardComponent);
+    fixture.componentRef.setInput('block', { ...SmpBlockRegistry.createBlock('fx:dynamics'), bypassed });
+    fixture.componentRef.setInput('x', 0);
+    fixture.componentRef.setInput('y', 0);
+    fixture.detectChanges();
+
+    const indicator = fixture.nativeElement.querySelector('[data-bypass-indicator]') as SVGCircleElement;
+
+    expect(fixture.nativeElement.getAttribute('opacity')).toBe(opacity);
+    expect(indicator.getAttribute('fill')).toBe(fill);
+    expect(fixture.nativeElement.querySelector('line')).toBeNull();
+  });
+
   it.each([!1, !0])('renders the optional Figma tag consistently when selected=%s', async (selected) => {
     await TestBed.configureTestingModule({ imports: [SmpBlockCardComponent] }).compileComponents();
     const fixture: ComponentFixture<SmpBlockCardComponent> = TestBed.createComponent(SmpBlockCardComponent);
@@ -74,6 +92,8 @@ describe('SmpBlockCardComponent', () => {
     expect(tagText.getAttribute('font-size')).toBe('9');
     expect(tagText.getAttribute('font-weight')).toBe('700');
     expect(tagText.getAttribute('fill')).toBe('#FFFFFF');
+    expect(tagText.getAttribute('text-anchor')).toBe('middle');
+    expect(tagText.getAttribute('x')).toBe('18.55049');
     expect(tagRect.getAttribute('x')).toBe('0.80049');
     expect(tagRect.getAttribute('y')).toBe('3.27685');
     expect(tagRect.getAttribute('width')).toBe('35.5');
