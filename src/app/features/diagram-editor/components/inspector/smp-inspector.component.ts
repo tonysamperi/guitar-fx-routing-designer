@@ -137,7 +137,7 @@ export class SmpInspectorComponent {
     this.store.apply((d) => SmpDiagramOperations.updateMeta(d, { description: SmpDom.inputValue(ev) }), 'meta:description');
   }
 
-  setField(field: 'label' | 'model' | 'notes', ev: Event): void {
+  setField(field: 'label' | 'model' | 'notes' | 'tag', ev: Event): void {
     const value = SmpDom.inputValue(ev);
     this._patch({ [field]: field === 'label' ? value : value || undefined }, field);
   }

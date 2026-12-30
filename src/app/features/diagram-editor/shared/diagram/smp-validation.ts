@@ -131,6 +131,9 @@ export class SmpDiagramValidation {
     if (typeof raw['notes'] === 'string') {
       block.notes = raw['notes'];
     }
+    if (typeof raw['tag'] === 'string') {
+      block.tag = raw['tag'];
+    }
     return block;
   }
 

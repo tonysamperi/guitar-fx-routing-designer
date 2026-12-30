@@ -9,14 +9,14 @@ import { SMP_GEOMETRY } from '../../shared/layout/smp-layout';
 /** One node: a processing tile or a circular I/O node, centred on (x, y). Presentation attributes only (export-safe). */
 @Component({
   host: {
-    '[attr.filter]': 'selected() && !ghost() && !isIo() ? "drop-shadow(5px 5px 0 #2340FF)" : null',
     '[attr.opacity]': 'opacity()',
     '[attr.pointer-events]': 'ghost() ? "none" : null',
-    '[attr.transform]': 'transform()',
+    '[attr.transform]': 'transform()'
   },
   imports: [SmpBlockIconComponent],
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'g[smpBlockCard]',
-  templateUrl: './smp-block-card.component.html',
+  templateUrl: './smp-block-card.component.html'
 })
 export class SmpBlockCardComponent {
   readonly block = input.required<SmpBlockInstance>();
@@ -30,7 +30,7 @@ export class SmpBlockCardComponent {
 
   readonly def = computed(() => SmpBlockRegistry.findDef(this.block().defId));
 
-  readonly displayFont = "'Archivo Black', sans-serif";
+  readonly displayFont = '\'Archivo Black\', sans-serif';
 
   readonly geometry = SMP_GEOMETRY;
 
@@ -48,7 +48,7 @@ export class SmpBlockCardComponent {
 
   readonly isStereo = computed(() => this.block().signal === SmpSignalModes.Stereo);
 
-  readonly monoFont = "'JetBrains Mono', monospace";
+  readonly monoFont = '\'JetBrains Mono\', monospace';
 
   readonly opacity = computed(() => (this.ghost() ? 0.85 : this.block().bypassed ? 0.4 : null));
 
@@ -56,6 +56,11 @@ export class SmpBlockCardComponent {
 
   readonly signalColor = computed(() => SMP_SIGNAL_COLORS[this.block().signal]);
 
+  readonly tag = computed(() => this.block().tag?.trim() ?? '');
+
+  readonly tagRectWidth = computed(() => Math.max(35.5, this.tag().length * 5.7 + 12.7));
+
+  readonly tagStepTransform = computed(() => `translate(${-this.geometry.cardW / 2 - 3} ${-this.geometry.cardH / 2 - 10.2322})`);
 
   readonly title = computed(() => this.short(this.block().label.trim() || this.def().label, 13));
 

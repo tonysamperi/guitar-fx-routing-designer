@@ -8,4 +8,5 @@ export interface SmpBlockInstance {
   model?: string;
   notes?: string;
   signal: SmpSignalModes;
+  tag?: string;
 }

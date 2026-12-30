@@ -24,6 +24,12 @@
       <span>Model</span>
       <input type="text" [value]="inst.block.model ?? ''" (input)="setField('model', $event)" />
     </label>
+    @if (isBlock()) {
+      <label class="smp-inspector__field">
+        <span>Tag</span>
+        <input type="text" [value]="inst.block.tag ?? ''" (input)="setField('tag', $event)" placeholder="e.g. FUZZ" />
+      </label>
+    }
     <label class="smp-inspector__field">
       <span>Notes</span>
       <textarea rows="3" [value]="inst.block.notes ?? ''" (input)="setField('notes', $event)"></textarea>

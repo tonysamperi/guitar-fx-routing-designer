@@ -1,87 +1,136 @@
-@if (isIo()) {
-  <svg:circle
-    [attr.r]="geometry.ioR"
-    [attr.fill]="selected() ? '#FDE152' : '#F4F1EA'"
-    [attr.stroke]="selected() ? '#2340FF' : color()"
-    stroke-width="2.5"
-    [attr.stroke-dasharray]="isNone() ? '5 4' : null"
-  />
-  <svg:g smpIcon [icon]="def().icon" [size]="ioIconSize" [x]="ioIconOffset" [y]="ioIconOffset" [color]="color()" />
-  <svg:text
-    y="46"
-    text-anchor="middle"
-    font-size="11"
-    font-weight="600"
-    fill="#1A120C"
-    [attr.font-family]="displayFont"
-  >{{ title() }}</svg:text>
-  @if (selected()) {
-    <svg:circle data-ui [attr.r]="geometry.ioR + 5" fill="none" stroke="#2340FF" stroke-width="2" stroke-dasharray="3 3" />
-  }
-} @else {
-  <svg:rect
-    [attr.x]="-geometry.cardW / 2"
-    [attr.y]="-geometry.cardH / 2"
-    [attr.width]="geometry.cardW"
-    [attr.height]="geometry.cardH"
-    rx="2"
-    [attr.fill]="selected() ? '#FDE152' : '#F4F1EA'"
-    stroke="#1A120C"
-    stroke-width="2"
-  />
-  <svg:circle cx="-40" cy="-61" r="5" fill="#E0523C" stroke="#1A120C" stroke-width="1.5" />
-  <svg:text x="25" y="-58" text-anchor="end" font-size="7.5" letter-spacing="1" fill="#6A6259" [attr.font-family]="monoFont">
-    {{ categoryLabel() }}
-  </svg:text>
-  @if (isStereo()) {
-    <svg:circle cx="33" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
-    <svg:circle cx="39" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+@if (selected() && !ghost() && !isIo()) {
+  <svg:g data-card-selection transform="translate(7 4)" pointer-events="none">
+    <svg:rect
+      [attr.x]="-geometry.cardW / 2"
+      [attr.y]="-geometry.cardH / 2"
+      [attr.width]="geometry.cardW"
+      [attr.height]="geometry.cardH + 2"
+      fill="#2340FF"
+    />
+  </svg:g>
+}
+@if (selected() && tag() && !isIo()) {
+  <svg:g data-tag-selection [attr.transform]="tagStepTransform()" pointer-events="none">
+    <svg:rect
+      x="0.25"
+      y="3.27685"
+      [attr.width]="tagRectWidth()"
+      height="17.5"
+      transform="rotate(-4 0.80049 3.27685)"
+      fill="#2340FF"
+      stroke="none"
+    />
+  </svg:g>
+}
+<svg:g data-card-content>
+  @if (isIo()) {
+    <svg:circle
+      [attr.r]="geometry.ioR"
+      [attr.fill]="selected() ? '#FDE152' : '#F4F1EA'"
+      [attr.stroke]="selected() ? '#2340FF' : color()"
+      stroke-width="2.5"
+      [attr.stroke-dasharray]="isNone() ? '5 4' : null"
+    />
+    <svg:g smpIcon [icon]="def().icon" [size]="ioIconSize" [x]="ioIconOffset" [y]="ioIconOffset" [color]="color()" />
+    <svg:text
+      y="46"
+      text-anchor="middle"
+      font-size="11"
+      font-weight="600"
+      fill="#1A120C"
+      [attr.font-family]="displayFont"
+    >{{ title() }}</svg:text>
+    @if (selected()) {
+      <svg:circle data-ui [attr.r]="geometry.ioR + 5" fill="none" stroke="#2340FF" stroke-width="2" stroke-dasharray="3 3" />
+    }
   } @else {
-    <svg:circle cx="36" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
-  }
-  <svg:rect
-    x="-42"
-    y="-45"
-    width="80"
-    height="68"
-    rx="4"
-    [attr.fill]="selected() ? '#2B1A12' : '#1A120C'"
-    [attr.stroke]="color()"
-    stroke-width="4"
-  />
-  <svg:g smpIcon [icon]="def().icon" [size]="30" [x]="-15" [y]="-26" [color]="color()" />
-  <svg:text
-    y="43"
-    text-anchor="middle"
-    font-size="10.5"
-    font-weight="700"
-    fill="#1A120C"
-    [attr.font-family]="displayFont"
-  >{{ title() }}</svg:text>
-  <svg:circle cx="-16" cy="67" r="4" fill="#1A120C" stroke="#F4F1EA" stroke-width="1.25" />
-  <svg:circle cx="0" cy="67" r="4" fill="#1A120C" stroke="#F4F1EA" stroke-width="1.25" />
-  <svg:circle cx="16" cy="67" r="4" fill="#1A120C" stroke="#F4F1EA" stroke-width="1.25" />
-  @if (block().bypassed) {
-    <svg:line
-      [attr.x1]="-geometry.cardW / 2 + 6"
-      [attr.y1]="geometry.cardH / 2 - 6"
-      [attr.x2]="geometry.cardW / 2 - 6"
-      [attr.y2]="-geometry.cardH / 2 + 6"
+    <svg:rect
+      data-card-body
+      [attr.x]="-geometry.cardW / 2"
+      [attr.y]="-geometry.cardH / 2"
+      [attr.width]="geometry.cardW"
+      [attr.height]="geometry.cardH"
+      rx="2"
+      [attr.fill]="selected() ? '#FDE152' : '#F4F1EA'"
       stroke="#1A120C"
       stroke-width="2"
-      stroke-linecap="round"
     />
-  }
-  @if (selected()) {
+    <svg:circle cx="-40" cy="-61" r="5" fill="#E0523C" stroke="#1A120C" stroke-width="1.5" />
+    <svg:text x="25" y="-58" text-anchor="end" font-size="7.5" letter-spacing="1" fill="#6A6259" [attr.font-family]="monoFont">
+      {{ categoryLabel() }}
+    </svg:text>
+    @if (isStereo()) {
+      <svg:circle cx="33" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+      <svg:circle cx="39" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+    } @else {
+      <svg:circle cx="36" cy="-61" r="3" fill="none" [attr.stroke]="signalColor()" stroke-width="1.5" />
+    }
     <svg:rect
-      data-ui
-      [attr.x]="-geometry.cardW / 2 - 1.5"
-      [attr.y]="-geometry.cardH / 2 - 1.5"
-      [attr.width]="geometry.cardW + 3"
-      [attr.height]="geometry.cardH + 3"
-      fill="none"
-      stroke="#2340FF"
-      stroke-width="3"
+      data-card-icon-face
+      x="-42"
+      y="-45"
+      width="80"
+      height="68"
+      rx="4"
+      [attr.fill]="selected() ? '#2B1A12' : '#1A120C'"
+      [attr.stroke]="color()"
+      stroke-width="4"
     />
+    <svg:g smpIcon [icon]="def().icon" [size]="30" [x]="-15" [y]="-26" [color]="color()" />
+    <svg:text
+      y="43"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="700"
+      fill="#1A120C"
+      [attr.font-family]="displayFont"
+    >{{ title() }}</svg:text>
+    <svg:circle cx="-16" cy="67" r="4" fill="#1A120C" stroke="#F4F1EA" stroke-width="1.25" />
+    <svg:circle cx="0" cy="67" r="4" fill="#1A120C" stroke="#F4F1EA" stroke-width="1.25" />
+    <svg:circle cx="16" cy="67" r="4" fill="#1A120C" stroke="#F4F1EA" stroke-width="1.25" />
+    @if (block().bypassed) {
+      <svg:line
+        [attr.x1]="-geometry.cardW / 2 + 6"
+        [attr.y1]="geometry.cardH / 2 - 6"
+        [attr.x2]="geometry.cardW / 2 - 6"
+        [attr.y2]="-geometry.cardH / 2 + 6"
+        stroke="#1A120C"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    }
+    @if (selected()) {
+      <svg:rect
+        data-ui
+        [attr.x]="-geometry.cardW / 2 - 1.5"
+        [attr.y]="-geometry.cardH / 2 - 1.5"
+        [attr.width]="geometry.cardW + 3"
+        [attr.height]="geometry.cardH + 3"
+        fill="none"
+        stroke="#2340FF"
+        stroke-width="4"
+      />
+    }
   }
+</svg:g>
+@if (tag() && !isIo()) {
+  <svg:g
+    data-tag
+    [attr.transform]="'translate(' + (-geometry.cardW / 2 - 8) + ' ' + (-geometry.cardH / 2 - 12.2322) + ')'"
+    pointer-events="none"
+  >
+    <svg:rect
+      x="0.80049"
+      y="3.27685"
+      [attr.width]="tagRectWidth()"
+      height="17.5"
+      transform="rotate(-4 0.80049 3.27685)"
+      fill="#E0523C"
+      stroke="#1A120C"
+      stroke-width="1.5"
+    />
+    <svg:text x="8.61365" y="14.4771" font-size="9" font-weight="700" fill="#FFFFFF" [attr.font-family]="monoFont">
+      {{ tag().toUpperCase() }}
+    </svg:text>
+  </svg:g>
 }
